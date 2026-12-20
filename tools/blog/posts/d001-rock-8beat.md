@@ -1,4 +1,6 @@
 ---
+date: 2026-12-20
+seq: 1
 slug: rock-8beat
 cat: beat
 order: 20
