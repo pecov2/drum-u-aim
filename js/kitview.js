@@ -2,18 +2,18 @@
 import { KEY_LABEL } from './input.js';
 
 export const PADS = [
-  { id: 'crash', label: 'クラッシュ', type: 'cym', color: '#f6c453' },
-  { id: 'ride', label: 'ライド', type: 'cym', color: '#ffa45c' },
-  { id: 'bell', label: 'ベル', type: 'bell', color: '#ffd08a' },
-  { id: 'hhc', label: 'ハイハット', type: 'cym hat', color: '#58d3c9' },
-  { id: 'hho', label: 'オープン', type: 'cym mini', color: '#58d3c9' },
-  { id: 'hhp', label: 'ペダル', type: 'pedal', color: '#58d3c9' },
-  { id: 'tom1', label: 'ハイタム', type: 'drum', color: '#7aa7ff' },
-  { id: 'tom2', label: 'ロータム', type: 'drum', color: '#9b8cff' },
-  { id: 'tom3', label: 'フロア', type: 'drum', color: '#c77dff' },
-  { id: 'snare', label: 'スネア', type: 'drum snare', color: '#ff5d6c' },
-  { id: 'rim', label: 'リム', type: 'mini', color: '#ff8b95' },
-  { id: 'kick', label: 'キック', type: 'kick', color: '#ff8a3d' },
+  { id: 'crash', label: 'クラッシュ', type: 'cym', color: '#ffb81c' },
+  { id: 'ride', label: 'ライド', type: 'cym', color: '#ff8a1f' },
+  { id: 'bell', label: 'ベル', type: 'bell', color: '#ffb81c' },
+  { id: 'hhc', label: 'ハイハット', type: 'cym hat', color: '#14bfae' },
+  { id: 'hho', label: 'オープン', type: 'cym mini', color: '#14bfae' },
+  { id: 'hhp', label: 'ペダル', type: 'pedal', color: '#14bfae' },
+  { id: 'tom1', label: 'ハイタム', type: 'drum', color: '#3d8bff' },
+  { id: 'tom2', label: 'ロータム', type: 'drum', color: '#7b61ff' },
+  { id: 'tom3', label: 'フロア', type: 'drum', color: '#c04dff' },
+  { id: 'snare', label: 'スネア', type: 'drum snare', color: '#ff4f5e' },
+  { id: 'rim', label: 'リム', type: 'mini', color: '#ff7a86' },
+  { id: 'kick', label: 'キック', type: 'kick', color: '#ff6a2b' },
 ];
 
 // virtual coordinates: [x, y, r]
@@ -64,10 +64,13 @@ export class KitView {
   flash(id, vel = 0.9) {
     const n = this.nodes[id]; if (!n) return;
     const face = n.firstChild;
+    // springy squash: press in, overshoot, settle
     face.animate([
-      { transform: `scale(${0.94 - vel * 0.04})`, filter: `brightness(${1.3 + vel * 0.6})` },
-      { transform: 'scale(1)', filter: 'brightness(1)' },
-    ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      { transform: `scale(${0.9 - vel * 0.04})` },
+      { transform: `scale(${1.04 + vel * 0.03})`, offset: 0.45 },
+      { transform: 'scale(0.99)', offset: 0.75 },
+      { transform: 'scale(1)' },
+    ], { duration: 340, easing: 'ease-out' });
     if (document.documentElement.classList.contains('reduce-fx')) return;
     const ring = document.createElement('span'); ring.className = 'ripple';
     n.appendChild(ring);

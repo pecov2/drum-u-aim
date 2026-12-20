@@ -359,7 +359,7 @@ export class Game {
     g.moveTo(cx - Wb * top.s / 2, top.y); g.lineTo(cx + Wb * top.s / 2, top.y);
     g.lineTo(cx + Wb * bot.s / 2, H); g.lineTo(cx - Wb * bot.s / 2, H); g.closePath();
     const floor = g.createLinearGradient(0, top.y, 0, H);
-    floor.addColorStop(0, 'rgba(20,18,30,0)'); floor.addColorStop(0.35, 'rgba(24,22,36,0.82)'); floor.addColorStop(1, 'rgba(14,13,22,0.96)');
+    floor.addColorStop(0, 'rgba(255,255,255,0)'); floor.addColorStop(0.3, 'rgba(255,255,255,0.9)'); floor.addColorStop(1, 'rgba(255,255,255,1)');
     g.fillStyle = floor; g.fill();
 
     // lane tints + flashes
@@ -368,14 +368,14 @@ export class Game {
       g.beginPath();
       g.moveTo(xAt(i, 1), top.y); g.lineTo(xAt(i, 1, 1), top.y); g.lineTo(xAt(i, -0.08, 1), H); g.lineTo(xAt(i, -0.08), H); g.closePath();
       const gr = g.createLinearGradient(0, top.y, 0, this.hitY);
-      gr.addColorStop(0, hexA(L.color, 0)); gr.addColorStop(1, hexA(L.color, 0.07 + fl * 0.28));
+      gr.addColorStop(0, hexA(L.color, 0)); gr.addColorStop(1, hexA(L.color, 0.1 + fl * 0.35));
       g.fillStyle = gr; g.fill();
     });
     // lane dividers
     g.lineWidth = 1;
     for (let i = 0; i <= n; i++) {
       g.beginPath(); g.moveTo(xAt(0, 1, i), top.y); g.lineTo(xAt(0, -0.08, i), H);
-      g.strokeStyle = i === 0 || i === n ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)'; g.stroke();
+      g.strokeStyle = i === 0 || i === n ? 'rgba(36,34,44,0.22)' : 'rgba(36,34,44,0.07)'; g.lineWidth = i === 0 || i === n ? 3 : 1; g.stroke();
     }
 
     if (c) {
@@ -388,8 +388,8 @@ export class Game {
         const { s, y } = this.proj(d);
         const bi = barAt(c, tt); const onBar = c.bars[bi] && Math.abs(c.bars[bi].t - tt) < 0.003;
         g.beginPath(); g.moveTo(cx - Wb * s / 2, y); g.lineTo(cx + Wb * s / 2, y);
-        g.strokeStyle = onBar ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)'; g.lineWidth = onBar ? 2 * s : 1; g.stroke();
-        if (onBar && s > 0.55) { g.fillStyle = 'rgba(255,255,255,0.28)'; g.font = `${Math.round(11 * s)}px ui-monospace, SFMono-Regular, Menlo, monospace`; g.textAlign = 'right'; g.fillText(String(bi + 1), cx - Wb * s / 2 - 8, y + 4); }
+        g.strokeStyle = onBar ? 'rgba(36,34,44,0.2)' : 'rgba(36,34,44,0.07)'; g.lineWidth = onBar ? 2 * s : 1; g.stroke();
+        if (onBar && s > 0.55) { g.fillStyle = 'rgba(36,34,44,0.35)'; g.font = `${Math.round(11 * s)}px ui-monospace, SFMono-Regular, Menlo, monospace`; g.textAlign = 'right'; g.fillText(String(bi + 1), cx - Wb * s / 2 - 8, y + 4); }
       }
       // notes (furthest first). If looping, also show the start of the next pass.
       const list = [];
@@ -426,7 +426,7 @@ export class Game {
 
     // hit line and targets
     const hy = this.hitY;
-    g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,0.55)';
+    g.lineWidth = 4; g.strokeStyle = 'rgba(36,34,44,0.75)'; g.lineCap = 'round';
     g.beginPath(); g.moveTo(cx - Wb / 2, hy); g.lineTo(cx + Wb / 2, hy); g.stroke();
     const kf = this.flash.kick ? Math.max(0, 1 - (now - this.flash.kick) / 160) : 0;
     if (kf > 0) { g.fillStyle = hexA(KICK.color, 0.35 * kf); g.fillRect(cx - Wb / 2, hy - 7, Wb, 14); }
@@ -434,8 +434,8 @@ export class Game {
       const x = cx + ((i + 0.5) / n - 0.5) * Wb; const r = Math.min(Wb / n * 0.36, 30);
       const fl = this.flash[L.id] ? Math.max(0, 1 - (now - this.flash[L.id]) / 160) : 0;
       g.beginPath(); g.arc(x, hy, r, 0, Math.PI * 2);
-      g.fillStyle = hexA(L.color, 0.1 + fl * 0.5); g.fill();
-      g.lineWidth = 2; g.strokeStyle = hexA(L.color, 0.55 + fl * 0.45); g.stroke();
+      g.fillStyle = fl > 0 ? hexA(L.color, 0.35 + fl * 0.5) : '#ffffff'; g.fill();
+      g.lineWidth = 4; g.strokeStyle = L.color; g.stroke();
     });
 
     // bursts
@@ -446,26 +446,25 @@ export class Game {
       const i = LANES.findIndex((L) => L.id === f.lane); const x = cx + ((i + 0.5) / n - 0.5) * Wb;
       g.beginPath(); g.arc(x, hy, 18 + k * (f.big ? 52 : 36), 0, Math.PI * 2);
       g.strokeStyle = hexA(f.color, 0.8 * (1 - k)); g.lineWidth = 3 * (1 - k) + 1; g.stroke();
-      if (f.big) { g.beginPath(); g.arc(x, hy, 8 + k * 20, 0, Math.PI * 2); g.fillStyle = hexA('#ffffff', 0.35 * (1 - k)); g.fill(); }
+      if (f.big) { g.beginPath(); g.arc(x, hy, 8 + k * 20, 0, Math.PI * 2); g.fillStyle = hexA(f.color, 0.3 * (1 - k)); g.fill(); }
     }
 
   }
 
   drawKick(y, s, vel) {
-    const g = this.g; const w = this.Wb * s; const h = Math.max(4, 9 * s);
+    const g = this.g; const w = this.Wb * s; const h = Math.max(5, 12 * s);
     const x = this.cx - w / 2;
-    g.fillStyle = hexA(KICK.color, 0.25); g.fillRect(x, y - h * 1.2, w, h * 2.4);
-    const gr = g.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-    gr.addColorStop(0, '#ffc08a'); gr.addColorStop(1, KICK.color);
-    g.fillStyle = gr; roundRect(g, x + 2, y - h / 2, w - 4, h, h / 2); g.fill();
+    g.fillStyle = hexA(KICK.color, 0.18); g.fillRect(x, y - h * 1.2, w, h * 2.4);
+    g.fillStyle = KICK.color; roundRect(g, x + 2, y - h / 2, w - 4, h, h / 2); g.fill();
+    g.lineWidth = Math.max(1.5, 2 * s); g.strokeStyle = '#ffffff'; g.stroke();
     void vel;
   }
 
   drawGem(L, inst, x, y, w, s, vel) {
     const g = this.g; const ghost = vel < 0.5; const accent = vel >= 0.95;
-    const h = Math.max(6, (ghost ? 11 : 16) * s); const ww = w * (ghost ? 0.62 : 1);
+    const h = Math.max(7, (ghost ? 13 : 20) * s); const ww = w * (ghost ? 0.62 : 1);
     const cym = L.id === 'cr' || L.id === 'hh' || L.id === 'rd';
-    if (!this.o.settings.reduceFx) { g.shadowColor = L.color; g.shadowBlur = accent ? 18 * s : 10 * s; }
+    if (!this.o.settings.reduceFx) { g.shadowColor = 'rgba(60,40,20,0.25)'; g.shadowBlur = 0; g.shadowOffsetY = 3 * s; }
     if (cym) {
       // cymbals: a flat diamond-ended capsule
       g.beginPath();
@@ -473,15 +472,16 @@ export class Game {
       g.lineTo(x + ww / 2 - h, y + h / 2); g.lineTo(x - ww / 2 + h, y + h / 2); g.closePath();
     } else { roundRect(g, x - ww / 2, y - h / 2, ww, h, h / 2.2); }
     const gr = g.createLinearGradient(0, y - h / 2, 0, y + h / 2);
-    gr.addColorStop(0, mix(L.color, '#ffffff', 0.45)); gr.addColorStop(0.55, L.color); gr.addColorStop(1, mix(L.color, '#000000', 0.25));
+    gr.addColorStop(0, mix(L.color, '#ffffff', 0.2)); gr.addColorStop(1, L.color);
     g.fillStyle = gr; g.fill();
-    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    g.lineWidth = Math.max(1.5, 2.5 * s); g.strokeStyle = '#ffffff'; g.stroke();
     // inner mark: open hat = ring, ride bell = dot, rim = line
-    g.fillStyle = 'rgba(10,10,20,0.55)'; g.strokeStyle = 'rgba(10,10,20,0.6)'; g.lineWidth = Math.max(1, 2 * s);
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#ffffff'; g.lineWidth = Math.max(1, 2 * s);
     if (inst === 'hho') { g.beginPath(); g.arc(x, y, h * 0.28, 0, Math.PI * 2); g.stroke(); }
     else if (inst === 'bell') { g.beginPath(); g.arc(x, y, h * 0.2, 0, Math.PI * 2); g.fill(); }
     else if (inst === 'rim') { g.fillRect(x - ww * 0.3, y - 1, ww * 0.6, 2); }
-    if (accent) { g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = Math.max(1, 1.5 * s); g.stroke(); }
+    if (accent) { g.beginPath(); g.arc(x - ww / 2 + h * 0.7, y, h * 0.16, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill(); }
   }
 }
 

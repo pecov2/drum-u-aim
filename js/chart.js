@@ -5,15 +5,15 @@ export const ROW_INST = { hh: 'hhc', ho: 'hho', hp: 'hhp', sn: 'snare', rm: 'rim
 
 // Lanes on the highway, drummer's view left to right. Kick is the bar across all lanes.
 export const LANES = [
-  { id: 'cr', name: 'クラッシュ', short: 'CR', inst: ['crash'], color: '#f6c453' },
-  { id: 'hh', name: 'ハイハット', short: 'HH', inst: ['hhc', 'hho'], color: '#58d3c9' },
-  { id: 'sn', name: 'スネア', short: 'SN', inst: ['snare', 'rim'], color: '#ff5d6c' },
-  { id: 't1', name: 'ハイタム', short: 'T1', inst: ['tom1'], color: '#7aa7ff' },
-  { id: 't2', name: 'ロータム', short: 'T2', inst: ['tom2'], color: '#9b8cff' },
-  { id: 't3', name: 'フロアタム', short: 'FT', inst: ['tom3'], color: '#c77dff' },
-  { id: 'rd', name: 'ライド', short: 'RD', inst: ['ride', 'bell'], color: '#ffa45c' },
+  { id: 'cr', name: 'クラッシュ', short: 'CR', inst: ['crash'], color: '#ffb81c' },
+  { id: 'hh', name: 'ハイハット', short: 'HH', inst: ['hhc', 'hho'], color: '#14bfae' },
+  { id: 'sn', name: 'スネア', short: 'SN', inst: ['snare', 'rim'], color: '#ff4f5e' },
+  { id: 't1', name: 'ハイタム', short: 'T1', inst: ['tom1'], color: '#3d8bff' },
+  { id: 't2', name: 'ロータム', short: 'T2', inst: ['tom2'], color: '#7b61ff' },
+  { id: 't3', name: 'フロアタム', short: 'FT', inst: ['tom3'], color: '#c04dff' },
+  { id: 'rd', name: 'ライド', short: 'RD', inst: ['ride', 'bell'], color: '#ff8a1f' },
 ];
-export const KICK = { id: 'kick', name: 'キック', short: 'BD', inst: ['kick'], color: '#ff8a3d' };
+export const KICK = { id: 'kick', name: 'キック', short: 'BD', inst: ['kick'], color: '#ff6a2b' };
 export const LANE_OF = {};
 for (const l of [...LANES, KICK]) for (const i of l.inst) LANE_OF[i] = l.id;
 // "Easy judging": any cymbal counts for any cymbal lane, any tom for any tom lane.
