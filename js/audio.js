@@ -49,10 +49,11 @@ export function setReverb(amount) {
   if (audio.verbSend) audio.verbSend.gain.value = KITS[audio.kitId].reverb * amount;
 }
 
+// Sliders are 0..1; the square makes the quiet end finer, and 0 is silent.
 export function setVolume(which, v) {
   audio.volume[which] = v;
-  const bus = { drums: audio.drums, music: audio.music, click: audio.clickBus, guide: audio.guideBus }[which];
-  if (bus) bus.gain.setTargetAtTime(v, audio.ctx.currentTime, 0.02);
+  const bus = { master: audio.master, drums: audio.drums, music: audio.music, click: audio.clickBus, guide: audio.guideBus }[which];
+  if (bus && audio.ctx) bus.gain.setTargetAtTime(which === 'guide' ? v : v * v, audio.ctx.currentTime, 0.02);
 }
 
 const PAN = { kick: 0, snare: -0.06, rim: -0.06, hhc: -0.38, hho: -0.38, hhp: -0.38, tom1: -0.12, tom2: 0.14, tom3: 0.36, crash: -0.5, ride: 0.48, bell: 0.48 };

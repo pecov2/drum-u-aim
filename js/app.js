@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 // ------------------------------------------------ settings & records
 const SKEY = 'uaim.drum.settings.v1', BKEY = 'uaim.drum.best.v1';
-const DEFAULTS = { kit: 'studio', volDrums: 0.9, volMusic: 0.7, volClick: 0.6, guide: 0, reverb: 1, inputOffset: 0, visualOffset: 0, noteSpeed: 1, easy: false, hitSound: true, metronome: false, countIn: true, reduceFx: false, showTiming: true, autoTempo: true, trackOffset: 0, bpm: 100 };
+const DEFAULTS = { kit: 'studio', volMaster: 0.8, volDrums: 0.9, volMusic: 0.75, volClick: 0.6, guide: 0, reverb: 1, inputOffset: 0, visualOffset: 0, noteSpeed: 1, easy: false, hitSound: true, metronome: false, countIn: true, reduceFx: false, showTiming: true, autoTempo: true, trackOffset: 0, bpm: 100 };
 const settings = { ...DEFAULTS, ...safeJSON(localStorage.getItem(SKEY)) };
 const best = safeJSON(localStorage.getItem(BKEY)) || {};
 function safeJSON(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
@@ -34,7 +34,7 @@ async function unlock() {
 }
 function applyVolumes() {
   if (!audio.ctx) return;
-  setVolume('drums', settings.volDrums); setVolume('music', settings.volMusic); setVolume('click', settings.volClick); setVolume('guide', settings.guide);
+  setVolume('master', settings.volMaster); setVolume('drums', settings.volDrums); setVolume('music', settings.volMusic); setVolume('click', settings.volClick); setVolume('guide', settings.guide);
   setReverb(settings.reverb);
 }
 // The first touch anywhere wakes audio (browsers require a gesture).
@@ -103,6 +103,20 @@ $('#midiPill').addEventListener('click', async () => {
 });
 midi.listeners.add((type) => { midiPill(); if (view === 'settings') updateMidiPanel(type); });
 midiPill();
+
+// ------------------------------------------------ volume sliders anywhere (data-vol)
+function syncVolUI() {
+  for (const el of $$('[data-vol]')) { const k = el.dataset.vol; if (document.activeElement !== el) el.value = settings[k]; }
+  for (const el of $$('[data-volout]')) el.textContent = Math.round(settings[el.dataset.volout] * 100) + '%';
+}
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-vol]'); if (!el) return;
+  settings[el.dataset.vol] = +el.value; save(); ensure(); applyVolumes(); syncVolUI();
+});
+document.addEventListener('pointerup', (e) => { const r = e.target.closest('[data-vol]'); if (r) setTimeout(() => r.blur(), 0); });
+$('#volBtn').addEventListener('click', (e) => { e.stopPropagation(); const p = $('#volPop'); p.hidden = !p.hidden; $('#volBtn').setAttribute('aria-expanded', String(!p.hidden)); syncVolUI(); });
+document.addEventListener('pointerdown', (e) => { const p = $('#volPop'); if (!p.hidden && !e.target.closest('#volPop, #volBtn')) { p.hidden = true; $('#volBtn').setAttribute('aria-expanded', 'false'); } });
+syncVolUI();
 
 // ------------------------------------------------ free play: metronome
 const metro = {
@@ -436,7 +450,7 @@ $('#settingsForm').addEventListener('input', (e) => {
   settings[k] = el.type === 'checkbox' ? el.checked : +el.value; save();
   const out = $(`[data-out="${k}"]`); if (out) out.textContent = fmtSetting(k, settings[k]);
   if (k === 'reduceFx') document.documentElement.classList.toggle('reduce-fx', settings.reduceFx);
-  applyVolumes();
+  applyVolumes(); syncVolUI();
 });
 $('#resetSettings').addEventListener('click', () => { if (!confirm('設定を最初の状態に戻しますか?(記録は消えません)')) return; Object.assign(settings, DEFAULTS); save(); applyVolumes(); renderSettings(); renderKitPicker(); });
 $('#clearRecords').addEventListener('click', () => { if (!confirm('すべての曲の記録を消しますか?')) return; for (const k of Object.keys(best)) delete best[k]; saveBest(); toast('記録を消しました'); });

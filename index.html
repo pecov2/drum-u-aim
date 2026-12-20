@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="/css/style.css?v=5">
-<link rel="modulepreload" href="/js/app.js?v=5">
+<link rel="stylesheet" href="/css/style.css?v=6">
+<link rel="modulepreload" href="/js/app.js?v=6">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"U-AIM DRUM","alternateName":["drum.u-aim.com","U-AIM ドラム"],"url":"https://drum.u-aim.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"U-AIM DRUM ブラウザで叩けるドラム","url":"https://drum.u-aim.com/","applicationCategory":"MusicApplication","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"キーボード・タップ・USB電子ドラム(Web MIDI)で叩けるドラム。譜面ゲーム、ループ練習、レッスン、録音とMIDI書き出し。"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -65,6 +65,10 @@
     <div class="tool-group">
       <span class="tool-cap">音色</span>
       <div class="kit-picker"></div>
+    </div>
+    <div class="tool-group">
+      <span class="tool-cap">音量</span>
+      <label class="bpm"><input type="range" min="0" max="1" step="0.01" data-vol="volMaster" aria-label="全体の音量"><output data-volout="volMaster" class="vol-out"></output></label>
     </div>
     <div class="tool-group metro">
       <span class="tool-cap">メトロノーム</span>
@@ -186,6 +190,7 @@
     <div class="g-ctrl" role="toolbar" aria-label="練習の設定">
       <button type="button" class="btn icon" id="playBtn" aria-label="再生"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
       <button type="button" class="btn icon ghost" id="restartBtn" aria-label="最初から"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="btn small vol-btn" id="volBtn" aria-expanded="false" aria-controls="volPop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>音量</button>
       <label class="sel"><span>テンポ</span><select id="speed"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="120">120%</option></select></label>
       <div class="loop-box" id="loopBox">
         <label class="check"><input type="checkbox" id="loopOn"><span>ループ</span></label>
@@ -195,6 +200,12 @@
       <label class="check"><input type="checkbox" id="metroOn"><span>クリック</span></label>
       <label class="sel"><span>お手本</span><select id="guideSel"><option value="0">なし</option><option value="0.18">小</option><option value="0.35">中</option><option value="0.6">大</option></select></label>
       <label class="check"><input type="checkbox" id="autoOn"><span>自動演奏</span></label>
+    </div>
+    <div id="volPop" class="vol-pop" hidden>
+      <label><span>全体</span><input type="range" min="0" max="1" step="0.01" data-vol="volMaster" aria-label="全体の音量"><output data-volout="volMaster"></output></label>
+      <label><span>ドラム</span><input type="range" min="0" max="1" step="0.01" data-vol="volDrums" aria-label="ドラムの音量"><output data-volout="volDrums"></output></label>
+      <label><span>メロディ・伴奏</span><input type="range" min="0" max="1" step="0.01" data-vol="volMusic" aria-label="メロディと伴奏の音量"><output data-volout="volMusic"></output></label>
+      <label><span>クリック</span><input type="range" min="0" max="1" step="0.01" data-vol="volClick" aria-label="クリックの音量"><output data-volout="volClick"></output></label>
     </div>
   </div>
 </section>
@@ -210,8 +221,9 @@
     <section class="panel">
       <h3>音</h3>
       <div class="row"><span>音色</span><div class="kit-picker"></div></div>
+      <label class="row"><span>全体の音量</span><input type="range" min="0" max="1" step="0.01" data-set="volMaster"><output data-out="volMaster"></output></label>
       <label class="row"><span>ドラムの音量</span><input type="range" min="0" max="1" step="0.05" data-set="volDrums"><output data-out="volDrums"></output></label>
-      <label class="row"><span>伴奏・曲の音量</span><input type="range" min="0" max="1" step="0.05" data-set="volMusic"><output data-out="volMusic"></output></label>
+      <label class="row"><span>メロディ・伴奏の音量</span><input type="range" min="0" max="1" step="0.05" data-set="volMusic"><output data-out="volMusic"></output></label>
       <label class="row"><span>クリックの音量</span><input type="range" min="0" max="1" step="0.05" data-set="volClick"><output data-out="volClick"></output></label>
       <label class="row"><span>響き(リバーブ)</span><input type="range" min="0" max="2" step="0.1" data-set="reverb"><output data-out="reverb"></output></label>
     </section>
@@ -263,7 +275,7 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/js/app.js?v=5"></script>
+<script type="module" src="/js/app.js?v=6"></script>
 <script src="/ads.js" defer></script>
 </body>
 </html>
