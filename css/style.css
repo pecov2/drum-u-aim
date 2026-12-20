@@ -238,7 +238,7 @@ body[data-view="game"] .foot { display: none; }
 .lane-pad { border: 0; margin: 0; padding: 0 0 8px; background: color-mix(in srgb, var(--c) 6%, transparent); border-left: 1px solid rgba(255,255,255,.04); display: grid; align-content: end; justify-items: center; gap: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; color: color-mix(in srgb, var(--c) 80%, #fff); }
 .lane-pad b { font-family: var(--fl); font-size: 12px; letter-spacing: .08em; }
 .lane-pad kbd { font-size: 10.5px; }
-.lane-pad.kick { grid-column: 1 / -1; grid-row: 2; align-content: center; grid-auto-flow: column; gap: 10px; background: color-mix(in srgb, var(--c) 12%, transparent); border-top: 1px solid color-mix(in srgb, var(--c) 40%, transparent); padding: 0; }
+.lane-pad.kick { grid-column: 1 / -1; grid-row: 2; align-content: center; justify-content: center; grid-auto-flow: column; gap: 10px; background: color-mix(in srgb, var(--c) 12%, transparent); border-top: 1px solid color-mix(in srgb, var(--c) 40%, transparent); padding: 0; }
 @media (hover: hover) and (pointer: fine) { .lane-pad { background: transparent; } .lane-pad.kick { background: color-mix(in srgb, var(--c) 7%, transparent); } }
 @media (hover: none) { .lane-pad kbd { display: none; } }
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(9,8,14,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 5; padding: 16px; }
