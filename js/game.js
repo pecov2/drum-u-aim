@@ -65,6 +65,7 @@ export class Game {
     for (const n of c.notes) { n.res = null; n.dt = 0; n.seg = -1; }
     this.stats = { perfect: 0, great: 0, good: 0, miss: 0, combo: 0, maxCombo: 0, sum: 0, n: 0, early: 0, late: 0, bars: {} };
     this.pass = { sum: 0, n: 0, idx: 1 };
+    this.usedAuto = !!this.o.settings.autoplay;
     this.fx = []; this.popup = null;
   }
 
@@ -97,6 +98,7 @@ export class Game {
     const ctx0 = ctx.currentTime + 0.12 + lead;
     if (countIn) for (let k = 0; k < 4; k++) click(k === 0 ? 'hi' : 'stick', ctx0 - (4 - k) * beatReal, this.bus.click);
     this.segId = (this.segId || 0) + 1;
+    if (this.o.settings.autoplay) this.usedAuto = true;
     this.segs = [{ ctx0, song0, speed: this.speed, id: this.segId }];
     this._auto = [];
     this.schedCtx = ctx.currentTime;
@@ -324,6 +326,7 @@ export class Game {
   finish() {
     this.running = false; clearInterval(this.timer); cancelAnimationFrame(this.raf);
     this.stopSources(); setTimeout(() => this.killBus(), 1500);
+    this.o.onState && this.o.onState('end');
     this.o.onEnd && this.o.onEnd(this.results());
   }
 
@@ -496,7 +499,8 @@ export class Game {
 }
 
 function roundRect(g, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
+  w = Math.max(0, w); h = Math.max(0, h);
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
   g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }

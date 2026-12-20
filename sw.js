@@ -1,6 +1,6 @@
 // Offline support: network first for pages and scripts, cache as a fallback.
-const CACHE = 'uaim-drum-v1';
-const CORE = ['/', '/index.html', '/css/style.css?v=1', '/js/app.js?v=1', '/js/audio.js', '/js/kits.js', '/js/music.js', '/js/songs.js', '/js/chart.js', '/js/game.js', '/js/input.js', '/js/kitview.js', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE = 'uaim-drum-v2';
+const CORE = ['/', '/index.html', '/css/style.css?v=2', '/js/app.js?v=2', '/js/audio.js', '/js/kits.js', '/js/music.js', '/js/songs.js', '/js/chart.js', '/js/game.js', '/js/input.js', '/js/kitview.js', '/favicon.svg', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

@@ -38,7 +38,11 @@ function applyVolumes() {
   setReverb(settings.reverb);
 }
 // The first touch anywhere wakes audio (browsers require a gesture).
-['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, () => { unlock(); }, { capture: true, passive: true }));
+['pointerdown', 'keydown', 'touchend', 'click'].forEach((t) => window.addEventListener(t, () => { unlock(); }, { capture: true, passive: true }));
+// After a control is used with the mouse or a finger, give the keyboard back to the drums.
+document.addEventListener('change', (e) => { if (e.target.closest('.g-ctrl, .toolbar') && e.target.tagName !== 'INPUT') e.target.blur(); });
+document.addEventListener('click', (e) => { const c = e.target.closest('.g-ctrl button, .g-ctrl input, .toolbar button, .toolbar input[type=checkbox], .veil button, .chip'); if (c && e.detail > 0) setTimeout(() => c.blur(), 0); });
+document.addEventListener('pointerup', (e) => { const r = e.target.closest('.toolbar input[type=range]'); if (r) setTimeout(() => r.blur(), 0); });
 
 // ------------------------------------------------ views
 const views = ['play', 'songs', 'lessons', 'settings', 'game'];
@@ -52,7 +56,7 @@ function show(v) {
   document.body.dataset.view = v;
   if (v === 'songs' || v === 'lessons') renderLists();
   if (v === 'settings') renderSettings();
-  window.scrollTo({ top: 0, behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+  window.scrollTo(0, 0);
 }
 function route() {
   const h = location.hash.slice(1);
@@ -178,7 +182,7 @@ function bestBadge(id) {
 }
 function songCard(s) {
   const c = chartOf(s);
-  return `<a class="song-card" href="#game/${s.id}" style="--hue:${hueOf(s.id)}">
+  return `<a class="song-card" href="#game/${s.id}" style="--hue:${s.hue ?? lessonHue(s)}">
     <span class="sc-art" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="sc-body">
       <span class="sc-top">${s.genre ? `<em>${esc(s.genre)}</em>` : `<em>Lv.${s.level} ${LEVELS[s.level]}</em>`}${stars(s.level)}</span>
@@ -188,7 +192,7 @@ function songCard(s) {
     </span>
   </a>`;
 }
-function hueOf(id) { let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function lessonHue(s) { const base = [0, 172, 38, 330, 262, 12][s.level] || 200; const n = +(s.id.split('-')[1] || 1); return (base + (n - 1) * 18) % 360; }
 function renderLists() {
   $('#songList').innerHTML = SONGS.filter((s) => s.kind === 'song').sort((a, b) => a.level - b.level).map(songCard).join('');
   const lv = {}; SONGS.filter((s) => s.kind === 'lesson').forEach((s) => (lv[s.level] = lv[s.level] || []).push(s));
@@ -206,7 +210,7 @@ const game = new Game($('#highway'), {
   onPass: (idx, acc) => {
     const id = current.id; const pct = Math.round(acc * 100);
     $('#passInfo').innerHTML = `${idx}周目 <b>${pct}%</b>`;
-    const b = best[id] || (best[id] = {}); if (b.loopBest == null || acc > b.loopBest) { b.loopBest = acc; saveBest(); }
+    if (!game.usedAuto) { const b = best[id] || (best[id] = {}); if (b.loopBest == null || acc > b.loopBest) { b.loopBest = acc; saveBest(); } }
     if (settings.autoTempo && acc >= 0.9 && game.speed < 1 - 1e-6) {
       const ns = Math.min(1, Math.round((game.speed + 0.05) * 100) / 100); game.setSpeed(ns); setSpeedUI(ns);
       toast(`${pct}%でクリア。テンポを${Math.round(ns * 100)}%に上げます`);
@@ -316,8 +320,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 function showResults(r) {
   try { wakeLock?.release(); } catch (e) { /* */ }
   const id = current.id; const prev = best[id] || {};
-  const isNew = !prev.score || r.score > prev.score;
-  if (current.builtin !== false) {
+  const counts = current.builtin !== false && !game.usedAuto;
+  const isNew = counts && (!prev.score || r.score > prev.score);
+  if (counts) {
     best[id] = { ...prev, plays: (prev.plays || 0) + 1 };
     if (isNew) Object.assign(best[id], { score: r.score, rank: r.rank, acc: r.acc, stars: r.stars, date: Date.now() });
     // remember weak bars for the heat map
@@ -328,7 +333,7 @@ function showResults(r) {
   el.innerHTML = `<div class="res-card">
     <p class="res-kicker">${esc(current.title)}${game.speed !== 1 ? ` ・ テンポ${Math.round(game.speed * 100)}%` : ''}</p>
     <div class="res-rank rank-${r.rank}">${r.rank}</div>
-    <p class="res-score">${r.score.toLocaleString()}${isNew && current.builtin !== false ? '<span class="newrec">自己ベスト</span>' : ''}</p>
+    <p class="res-score">${r.score.toLocaleString()}${isNew ? '<span class="newrec">自己ベスト</span>' : ''}${game.usedAuto ? '<span class="newrec auto">自動演奏(記録なし)</span>' : ''}</p>
     <p class="res-stars" aria-label="星${r.stars}">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></p>
     <dl class="res-grid">
       <div><dt>正確さ</dt><dd>${(r.acc * 100).toFixed(1)}%</dd></div>

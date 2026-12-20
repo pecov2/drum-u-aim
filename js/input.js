@@ -7,7 +7,7 @@ export function emit(inst, vel, ts, source) { for (const f of subs) f(inst, vel,
 
 export const KEYMAP = {
   KeyW: 'crash', KeyU: 'crash', KeyE: 'hho', KeyD: 'hhc', KeyA: 'hhc', KeyS: 'hhp',
-  KeyF: 'snare', KeyG: 'rim', KeyJ: 'tom1', KeyK: 'tom2', KeyL: 'tom3', KeyI: 'ride', KeyO: 'bell',
+  KeyF: 'snare', KeyH: 'snare', KeyG: 'rim', KeyJ: 'tom1', KeyK: 'tom2', KeyL: 'tom3', KeyI: 'ride', KeyO: 'bell',
   Space: 'kick', KeyV: 'kick', KeyB: 'kick', KeyN: 'kick',
 };
 export const KEY_LABEL = {}; // inst -> main key label
