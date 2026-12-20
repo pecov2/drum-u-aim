@@ -354,10 +354,10 @@ export class Game {
     const now = performance.now();
 
     // highway floor
-    const top = this.proj(1), bot = this.proj(-0.08);
+    const top = this.proj(1);
     g.beginPath();
     g.moveTo(cx - Wb * top.s / 2, top.y); g.lineTo(cx + Wb * top.s / 2, top.y);
-    g.lineTo(cx + Wb * bot.s / 2, H); g.lineTo(cx - Wb * bot.s / 2, H); g.closePath();
+    g.lineTo(cx + Wb / 2, this.hitY); g.lineTo(cx + Wb / 2, H); g.lineTo(cx - Wb / 2, H); g.lineTo(cx - Wb / 2, this.hitY); g.closePath();
     const floor = g.createLinearGradient(0, top.y, 0, H);
     floor.addColorStop(0, 'rgba(255,255,255,0)'); floor.addColorStop(0.3, 'rgba(255,255,255,0.9)'); floor.addColorStop(1, 'rgba(255,255,255,1)');
     g.fillStyle = floor; g.fill();
@@ -366,7 +366,7 @@ export class Game {
     LANES.forEach((L, i) => {
       const fl = this.flash[L.id] ? Math.max(0, 1 - (now - this.flash[L.id]) / 180) : 0;
       g.beginPath();
-      g.moveTo(xAt(i, 1), top.y); g.lineTo(xAt(i, 1, 1), top.y); g.lineTo(xAt(i, -0.08, 1), H); g.lineTo(xAt(i, -0.08), H); g.closePath();
+      g.moveTo(xAt(i, 1), top.y); g.lineTo(xAt(i, 1, 1), top.y); g.lineTo(xAt(i, 0, 1), this.hitY); g.lineTo(xAt(i, 0, 1), H); g.lineTo(xAt(i, 0), H); g.lineTo(xAt(i, 0), this.hitY); g.closePath();
       const gr = g.createLinearGradient(0, top.y, 0, this.hitY);
       gr.addColorStop(0, hexA(L.color, 0)); gr.addColorStop(1, hexA(L.color, 0.1 + fl * 0.35));
       g.fillStyle = gr; g.fill();
@@ -374,7 +374,7 @@ export class Game {
     // lane dividers
     g.lineWidth = 1;
     for (let i = 0; i <= n; i++) {
-      g.beginPath(); g.moveTo(xAt(0, 1, i), top.y); g.lineTo(xAt(0, -0.08, i), H);
+      g.beginPath(); g.moveTo(xAt(0, 1, i), top.y); g.lineTo(xAt(0, 0, i), this.hitY); g.lineTo(xAt(0, 0, i), H);
       g.strokeStyle = i === 0 || i === n ? 'rgba(36,34,44,0.22)' : 'rgba(36,34,44,0.07)'; g.lineWidth = i === 0 || i === n ? 3 : 1; g.stroke();
     }
 

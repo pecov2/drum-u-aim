@@ -54,6 +54,7 @@ function show(v) {
   for (const x of views) $(`#view-${x}`).hidden = x !== v;
   $$('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.view === v || (v === 'game' && a.dataset.view === (current?.kind === 'lesson' ? 'lessons' : 'songs')) ? 'page' : 'false'));
   document.body.dataset.view = v;
+  if (v === 'play') requestAnimationFrame(() => kit.intro());
   if (v === 'songs' || v === 'lessons') renderLists();
   if (v === 'settings') renderSettings();
   window.scrollTo(0, 0);
@@ -71,12 +72,81 @@ const kit = new KitView($('#kit'), (inst, vel, ts) => { unlock(); emit(inst, vel
 onHit((inst, vel, ts, source) => {
   if (!audio.ctx) return;
   if (source !== 'midi' || settings.hitSound) hit(inst, vel);
-  if (view === 'play') kit.flash(inst, vel);
+  if (view === 'play') { kit.flash(inst, vel); if (source !== 'demo') kit.woke(); }
   if (view === 'game') game.input(inst, vel, ts);
   if (calib.active) calib.tap(ts);
   if (rec.state === 'rec') rec.add(inst, vel, ts);
   if (view === 'settings') { const row = $(`#maprow-${inst}`); if (row) { row.classList.remove('lit'); void row.offsetWidth; row.classList.add('lit'); } }
 });
+
+const JSHORT = { cr: 'クラ', hh: 'ハット', sn: 'スネア', t1: 'タム1', t2: 'タム2', t3: 'フロア', rd: 'ライド' };
+
+// keep the kit and its toolbar on one screen, whatever the toolbar's height
+(function fitToolbar() {
+  const tb = $('#view-play .toolbar'); if (!tb) return;
+  const set = () => { if (tb.offsetHeight) document.documentElement.style.setProperty('--tb', tb.offsetHeight + 'px'); };
+  new ResizeObserver(set).observe(tb); set();
+  const edge = () => tb.classList.toggle('end', tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4);
+  tb.addEventListener('scroll', edge, { passive: true }); new ResizeObserver(edge).observe(tb); edge();
+}());
+
+// ------------------------------------------------ demo groove on the stage
+const demo = {
+  on: false, timers: [], bus: null,
+  // [eighth index, voice, velocity] for 4 bars of 8ths at 112 BPM, then a closing crash
+  notes() {
+    const ev = [];
+    for (let bar = 0; bar < 4; bar++) {
+      const b = bar * 8;
+      for (let e = 0; e < 8; e++) {
+        if (bar === 3 && e >= 4) continue;
+        ev.push([b + e, bar === 0 && e === 0 ? 'crash' : 'hhc', e % 2 ? 0.55 : 0.8]);
+      }
+      [0, 4, 5].forEach((e) => { if (!(bar === 3 && e >= 4)) ev.push([b + e, 'kick', 0.9]); });
+      if (bar === 1) ev.push([b + 7, 'kick', 0.7]);
+      [2, 6].forEach((e) => { if (!(bar === 3 && e >= 4)) ev.push([b + e, 'snare', 0.92]); });
+      if (bar === 2) ev.push([b + 5.5, 'snare', 0.35]);
+    }
+    [['snare', 0.8], ['snare', 0.7], ['tom1', 0.85], ['tom1', 0.75], ['tom2', 0.85], ['tom2', 0.75], ['tom3', 0.9], ['tom3', 0.85]]
+      .forEach(([v, g], i) => ev.push([28 + i * 0.5, v, g]));
+    ev.push([32, 'crash', 1], [32, 'kick', 1]);
+    return ev;
+  },
+  async start() {
+    await unlock(); await loadKit(settings.kit);
+    this.on = true; this.ui();
+    const ctx = audio.ctx; this.bus = ctx.createGain(); this.bus.connect(audio.drums);
+    const step = 60 / 112 / 2; const t0 = ctx.currentTime + 0.12; const lat = (ctx.outputLatency || 0) * 1000;
+    let last = 0;
+    for (const [e, v, g] of this.notes()) {
+      const at = e * step; last = Math.max(last, at);
+      hit(v, g, t0 + at, this.bus);
+      this.timers.push(setTimeout(() => { if (view === 'play') kit.flash(v, g); }, (0.12 + at) * 1000 + lat));
+    }
+    this.timers.push(setTimeout(() => this.stop(), (last + 1.4) * 1000));
+  },
+  stop() {
+    this.timers.forEach(clearTimeout); this.timers = [];
+    if (this.bus) { const b = this.bus; this.bus = null; try { b.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.03); setTimeout(() => b.disconnect(), 400); } catch { /* gone */ } }
+    this.on = false; this.ui();
+  },
+  ui() {
+    const b = $('#demoBtn'); if (!b) return;
+    b.classList.toggle('on', this.on); b.setAttribute('aria-pressed', String(this.on));
+    b.querySelector('span').textContent = this.on ? 'ストップ' : 'デモを聴く';
+  },
+};
+$('#demoBtn')?.addEventListener('click', () => { if (demo.on) demo.stop(); else demo.start(); });
+window.addEventListener('hashchange', () => { if (demo.on) demo.stop(); });
+
+// ------------------------------------------------ gentle reveal of the page below the kit
+(function reveal() {
+  const els = $$('.about .kicker, .about h1, .about .lead, .about .cta, .features section, .keys-help, .faq');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  els.forEach((el, i) => { el.classList.add('reveal'); el.style.setProperty('--rd', `${(i % 3) * 70}ms`); });
+  const io = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((el) => io.observe(el));
+}());
 
 // ------------------------------------------------ header: kit + MIDI
 function renderKitPicker() {
@@ -249,7 +319,7 @@ const game = new Game($('#highway'), {
 function placeLanePads(rect) {
   const box = $('#lanePads'); if (!box) return;
   if (!box.childElementCount) {
-    box.innerHTML = LANES.map((L) => `<button type="button" class="lane-pad" data-inst="${L.inst[0]}" style="--c:${L.color}"><b>${L.short}</b><kbd>${KEY_LABEL[L.inst[0]]}</kbd></button>`).join('')
+    box.innerHTML = LANES.map((L) => `<button type="button" class="lane-pad" data-inst="${L.inst[0]}" style="--c:${L.color}"><b><span class="l">${L.name}</span><span class="s">${JSHORT[L.id]}</span></b><kbd>${KEY_LABEL[L.inst[0]]}</kbd></button>`).join('')
       + `<button type="button" class="lane-pad kick" data-inst="kick" style="--c:${KICK.color}"><b>キック</b><kbd>Space</kbd></button>`;
     box.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('.lane-pad'); if (!b) return; e.preventDefault(); unlock();

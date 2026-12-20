@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="/css/style.css?v=8">
-<link rel="modulepreload" href="/js/app.js?v=8">
+<link rel="stylesheet" href="/css/style.css?v=9">
+<link rel="modulepreload" href="/js/app.js?v=9">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"U-AIM DRUM","alternateName":["drum.u-aim.com","U-AIM ドラム"],"url":"https://drum.u-aim.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"U-AIM DRUM ブラウザで叩けるドラム","url":"https://drum.u-aim.com/","applicationCategory":"MusicApplication","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"キーボード・タップ・USB電子ドラム(Web MIDI)で叩けるドラム。譜面ゲーム、ループ練習、レッスン、録音とMIDI書き出し。"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -60,6 +60,7 @@
     <div class="stage-glow" aria-hidden="true"></div>
     <div id="kit" class="kit" aria-label="ドラムセット(叩けます)"></div>
     <p id="tapToStart" class="tap-start" aria-live="polite"><span>どこかを叩くと音が出ます</span><small>キーボードなら F でスネア、Space でキック</small></p>
+    <button type="button" id="demoBtn" class="demo-btn" aria-pressed="false"><i aria-hidden="true"></i><span>デモを聴く</span></button>
   </div>
   <div class="toolbar" role="toolbar" aria-label="演奏の道具">
     <div class="tool-group">
@@ -82,7 +83,7 @@
       <button type="button" class="btn rec-btn" id="recBtn"><i aria-hidden="true"></i><span>録音</span></button>
       <button type="button" class="btn" id="recPlay" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg><span>再生</span></button>
       <button type="button" class="btn ghost" id="recSave" disabled title="MIDIファイルとして保存">MIDIで保存</button>
-      <label class="check"><input type="checkbox" id="recWithClick" checked><span>クリックを鳴らして録る</span></label>
+      <label class="check"><input type="checkbox" id="recWithClick" checked><span>クリック付きで録る</span></label>
       <span id="recInfo" class="rec-info"></span>
     </div>
   </div>
@@ -179,7 +180,7 @@
           <div id="diffSeg" class="diff-seg" role="group" aria-label="難易度"></div>
           <p id="startHint" class="veil-s"></p>
           <div class="lane-legend">
-            <span style="--c:#ffb81c"><kbd>W</kbd>CR</span><span style="--c:#14bfae"><kbd>D</kbd>HH</span><span style="--c:#ff4f5e"><kbd>F</kbd>SN</span><span style="--c:#3d8bff"><kbd>J</kbd>T1</span><span style="--c:#7b61ff"><kbd>K</kbd>T2</span><span style="--c:#c04dff"><kbd>L</kbd>FT</span><span style="--c:#ff8a1f"><kbd>I</kbd>RD</span><span style="--c:#ff6a2b"><kbd>Space</kbd>キック</span>
+            <span style="--c:#ffb81c"><kbd>W</kbd>クラッシュ</span><span style="--c:#14bfae"><kbd>D</kbd>ハイハット</span><span style="--c:#ff4f5e"><kbd>F</kbd>スネア</span><span style="--c:#3d8bff"><kbd>J</kbd>ハイタム</span><span style="--c:#7b61ff"><kbd>K</kbd>ロータム</span><span style="--c:#c04dff"><kbd>L</kbd>フロア</span><span style="--c:#ff8a1f"><kbd>I</kbd>ライド</span><span style="--c:#ff6a2b"><kbd>Space</kbd>キック</span>
           </div>
         </div>
       </div>
@@ -277,7 +278,7 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/js/app.js?v=8"></script>
+<script type="module" src="/js/app.js?v=9"></script>
 <script src="/ads.js" defer></script>
 </body>
 </html>
