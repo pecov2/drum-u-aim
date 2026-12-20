@@ -1,5 +1,5 @@
 // Turns songs (built-in or imported) into a flat, time-sorted chart.
-import { PATTERNS } from './songs.js?v=14';
+import { PATTERNS } from './songs.js?v=15';
 
 export const ROW_INST = { hh: 'hhc', ho: 'hho', hp: 'hhp', sn: 'snare', rm: 'rim', t1: 'tom1', t2: 'tom2', t3: 'tom3', cr: 'crash', rd: 'ride', rb: 'bell', bd: 'kick' };
 

@@ -457,3 +457,4 @@ body[data-view="game"] .toast { bottom: 90px; }
 .g-art { flex: none; width: 44px; height: 44px; border-radius: 13px; background: hsl(var(--hue, 210) 85% 62%); box-shadow: inset 0 -4px 0 hsl(var(--hue, 210) 70% 48%); position: relative; overflow: hidden; }
 .g-art svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
 @media (max-width: 700px) { .g-art { width: 36px; height: 36px; border-radius: 11px; } }
+@media (max-height: 880px) and (min-width: 701px) { .lane-pad { gap: 2px; padding-bottom: 5px; } .lane-pad b { font-size: 11.5px; } .lane-pad kbd { font-size: 9.5px; } }
