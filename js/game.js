@@ -1,7 +1,7 @@
 // The note highway: scheduling, drawing and judging.
-import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=16';
-import { bass, keys, pad, lead } from './music.js?v=16';
-import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=16';
+import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=17';
+import { bass, keys, pad, lead } from './music.js?v=17';
+import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=17';
 
 export const WIN = { perfect: 0.042, great: 0.085, good: 0.13 };
 const VALUE = { perfect: 1, great: 0.7, good: 0.4, miss: 0 };

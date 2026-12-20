@@ -1,5 +1,5 @@
 // Turns songs (built-in or imported) into a flat, time-sorted chart.
-import { PATTERNS } from './songs.js?v=16';
+import { PATTERNS } from './songs.js?v=17';
 
 export const ROW_INST = { hh: 'hhc', ho: 'hho', hp: 'hhp', sn: 'snare', rm: 'rim', t1: 'tom1', t2: 'tom2', t3: 'tom3', cr: 'crash', rd: 'ride', rb: 'bell', bd: 'kick' };
 
@@ -322,6 +322,11 @@ export function withDifficulty(chart, diff) {
   if (diff === 'normal') {
     notes = pick(chart, onEighth);
     if (judged(notes) > full * 0.9) notes = thin(notes);
+    // still almost the full chart (e.g. off-beat hi-hats): keep the off-beat cymbals of beats 1 and 3 only
+    if (judged(notes) > full * 0.9) {
+      const cym = (n) => n.lane === 'hh' || n.lane === 'rd' || n.lane === 'cr';
+      notes = notes.filter((n) => { if (!n.lane || !cym(n)) return true; const q = gridPos(chart, n) % 48; return q % 12 === 0 || q === 6 || q === 30 || q === 8 || q === 32; });
+    }
     if (judged(notes) > full * 0.9 || judged(notes) / chart.duration > 7) notes = pick(chart, onBeat);
   } else notes = thin(pick(chart, onBeat));
   return finalize({ ...chart, notes, judged: null, diff });

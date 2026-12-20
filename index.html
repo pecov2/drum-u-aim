@@ -13,7 +13,7 @@
 <meta property="og:title" content="ブラウザで叩けるドラム｜U-AIM DRUM">
 <meta property="og:description" content="キーボード・タップ・電子ドラムで叩ける。譜面ゲーム、ループ練習、レッスン、録音まで無料で。">
 <meta property="og:url" content="https://drum.u-aim.com/">
-<meta property="og:image" content="https://drum.u-aim.com/og.png?v=16">
+<meta property="og:image" content="https://drum.u-aim.com/og.png?v=17">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="/css/style.css?v=16">
-<link rel="modulepreload" href="/js/app.js?v=16">
+<link rel="stylesheet" href="/css/style.css?v=17">
+<link rel="modulepreload" href="/js/app.js?v=17">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"U-AIM DRUM","alternateName":["drum.u-aim.com","U-AIM ドラム"],"url":"https://drum.u-aim.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"U-AIM DRUM ブラウザで叩けるドラム","url":"https://drum.u-aim.com/","applicationCategory":"MusicApplication","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"キーボード・タップ・USB電子ドラム(Web MIDI)で叩けるドラム。譜面ゲーム、ループ練習、レッスン、録音とMIDI書き出し。"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -99,7 +99,7 @@
     </div>
     <div class="features">
       <section><h2><span>01</span>3つの叩き方</h2><p>パソコンはキーボード、スマホやタブレットは指で、本格的に練習するならUSBの電子ドラムを。ChromeかEdgeなら電子ドラムをそのまま認識し、パッドの割り当ても自由に変えられます。</p></section>
-      <section><h2><span>02</span>譜面ゲーム</h2><p>きらきら星、歓喜の歌、ジングルベル、カノン、天国と地獄など、だれもが知る名曲とオリジナル曲を、流れてくる譜面に合わせて叩きます。演奏中は判定の文字を出さず、叩いた所が光るだけ。正確さやはやい・おそいの傾向は、終わってから結果画面で確かめられます。</p></section>
+      <section><h2><span>02</span>譜面ゲーム</h2><p>きらきら星、さくらさくら、運命、天国と地獄など23曲の名曲と、ジャズやレゲエ、メタルまで15曲のオリジナル曲を、流れてくる譜面に合わせて叩きます。どの曲も3つの難易度から選べます。演奏中は判定の文字を出さず、叩いた所が光るだけ。正確さやはやい・おそいの傾向は、終わってから結果画面で確かめられます。</p></section>
       <section><h2><span>03</span>練習の道具</h2><p>好きな小節だけをループ、テンポは50%から120%、メトロノーム、お手本の音。結果画面では小節ごとの出来を色で表示し、苦手な4小節をそのまま練習できます。</p></section>
       <section><h2><span>04</span>14のレッスン</h2><p>8ビート、4つ打ち、16ビート、オープンハイハット、フィルイン、シャッフル、ゴーストノート、ツーバス、リニアまで。90%以上で叩けるたびにテンポが5%ずつ上がります。</p></section>
       <section><h2><span>05</span>録音とMIDI書き出し</h2><p>叩いたフレーズを録音してその場で聞き返せます。MIDIファイルで保存すれば、DAWや作曲アプリに持っていけます。</p></section>
@@ -150,8 +150,9 @@
   <header class="view-head">
     <p class="kicker">Songs</p>
     <h2>曲で遊ぶ</h2>
-    <p>メロディと伴奏に合わせて叩きます。最後まで叩くとスコアとランクが出ます。</p>
+    <p>メロディと伴奏に合わせて叩きます。どの曲も「かんたん・ふつう・むずかしい」を選べます。最後まで叩くとスコアとランクが出ます。</p>
   </header>
+  <div id="songFilter" class="song-filter" role="group" aria-label="難しさでしぼる"></div>
   <div id="songList"></div>
   <section class="import">
     <div>
@@ -295,7 +296,7 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/js/app.js?v=16"></script>
+<script type="module" src="/js/app.js?v=17"></script>
 <script src="/ads.js" defer></script>
 </body>
 </html>

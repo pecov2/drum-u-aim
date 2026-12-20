@@ -1,11 +1,11 @@
-import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=16';
-import { KITS } from './kits.js?v=16';
-import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=16';
-import { KitView, PADS } from './kitview.js?v=16';
-import { songArt, lessonArt } from './art.js?v=16';
-import { SONGS, LEVELS, PACKS } from './songs.js?v=16';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=16';
-import { Game, JUDGE_LABEL } from './game.js?v=16';
+import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=17';
+import { KITS } from './kits.js?v=17';
+import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=17';
+import { KitView, PADS } from './kitview.js?v=17';
+import { songArt, lessonArt } from './art.js?v=17';
+import { SONGS, LEVELS, PACKS } from './songs.js?v=17';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=17';
+import { Game, JUDGE_LABEL } from './game.js?v=17';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -298,9 +298,18 @@ function songCard(s) {
   </a>`;
 }
 function lessonHue(s) { const base = [0, 172, 38, 330, 262, 12][s.level] || 200; const n = +(s.id.split('-')[1] || 1); return (base + (n - 1) * 18) % 360; }
+let songLevel = 0; // 0 = every level
+function renderSongFilter() {
+  const all = SONGS.filter((s) => s.kind === 'song');
+  const chips = [[0, `すべて <small>${all.length}</small>`], ...[1, 2, 3, 4, 5].map((l) => [l, `${'★'.repeat(l)} <small>${all.filter((s) => s.level === l).length}</small>`])];
+  $('#songFilter').innerHTML = chips.map(([l, t]) => `<button type="button" class="chip${l === songLevel ? ' on' : ''}" data-level="${l}" aria-pressed="${l === songLevel}"${l ? ` aria-label="難しさ${l}"` : ''}>${t}</button>`).join('');
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('#songFilter [data-level]'); if (!b) return; songLevel = +b.dataset.level; renderLists(); });
 function renderLists() {
+  renderSongFilter();
   $('#songList').innerHTML = PACKS.map((p) => {
-    const list = SONGS.filter((s) => s.kind === 'song' && s.pack === p.id).sort((a, b) => a.level - b.level);
+    const list = SONGS.filter((s) => s.kind === 'song' && s.pack === p.id && (!songLevel || s.level === songLevel)).sort((a, b) => a.level - b.level);
+    if (!list.length) return '';
     return `<section class="pack"><div class="pack-head"><h3>${esc(p.name)}</h3><span>${list.length}曲</span></div><p>${esc(p.desc)}</p><div class="cards">${list.map(songCard).join('')}</div></section>`;
   }).join('');
   const lv = {}; SONGS.filter((s) => s.kind === 'lesson').forEach((s) => (lv[s.level] = lv[s.level] || []).push(s));
