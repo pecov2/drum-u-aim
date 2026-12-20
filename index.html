@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ブラウザで叩けるドラム｜電子ドラム対応の譜面ゲームと練習 | U-AIM DRUM</title>
+<meta name="description" content="キーボード・タップ・電子ドラム(USB MIDI)で叩けるブラウザのドラム。流れてくる譜面に合わせて叩くゲーム、テンポを落とせるループ練習、14のレッスン、録音とMIDI書き出し。登録なし・無料。">
+<link rel="canonical" href="https://drum.u-aim.com/">
+<meta name="theme-color" content="#0d0c14">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="U-AIM DRUM">
+<meta property="og:title" content="ブラウザで叩けるドラム｜U-AIM DRUM">
+<meta property="og:description" content="キーボード・タップ・電子ドラムで叩ける。譜面ゲーム、ループ練習、レッスン、録音まで無料で。">
+<meta property="og:url" content="https://drum.u-aim.com/">
+<meta property="og:image" content="https://drum.u-aim.com/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="/css/style.css?v=1">
+<link rel="modulepreload" href="/js/app.js?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"U-AIM DRUM","alternateName":["drum.u-aim.com","U-AIM ドラム"],"url":"https://drum.u-aim.com/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"U-AIM DRUM ブラウザで叩けるドラム","url":"https://drum.u-aim.com/","applicationCategory":"MusicApplication","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"キーボード・タップ・USB電子ドラム(Web MIDI)で叩けるドラム。譜面ゲーム、ループ練習、レッスン、録音とMIDI書き出し。"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"電子ドラムをつないで遊べますか?","acceptedAnswer":{"@type":"Answer","text":"はい。USBでパソコンにつなぎ、ChromeかEdgeで「電子ドラムをつなぐ」を押すと使えます。標準的なGeneral MIDIの割り当てに対応し、設定でパッドごとに割り当てを変えられます。"}},
+{"@type":"Question","name":"スマホでも叩けますか?","acceptedAnswer":{"@type":"Answer","text":"はい。画面のドラムを指でタップして叩けます。複数の指で同時に叩くこともできます。譜面ゲームでは画面下のレーンをタップします。"}},
+{"@type":"Question","name":"お金や登録は必要ですか?","acceptedAnswer":{"@type":"Answer","text":"いりません。すべての機能を無料・登録なしで使えます。設定や記録はお使いの端末のブラウザにだけ保存されます。"}},
+{"@type":"Question","name":"自分の曲や譜面で練習できますか?","acceptedAnswer":{"@type":"Answer","text":"できます。ドラム入りのMIDIファイル(.mid)や、Clone Hero形式の譜面(.chart / notes.mid)を読み込めます。音源ファイルを一緒に選ぶと曲に合わせて叩けます。ファイルはどこにも送信されません。"}}
+]}</script>
+</head>
+<body data-view="play">
+<a class="skip" href="#main">本文へ移動</a>
+
+<header class="top">
+  <a class="brand" href="#play" aria-label="U-AIM DRUM トップ">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="3"/><ellipse cx="20" cy="16" rx="13" ry="5" fill="currentColor" opacity=".35"/><path d="M5 4 L19 15 M35 4 L21 15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    <span class="brand-t"><b>U-AIM <em>DRUM</em></b><small>ブラウザで叩けるドラム</small></span>
+  </a>
+  <nav class="tabs" aria-label="メニュー">
+    <a href="#play" data-view="play">叩く</a>
+    <a href="#songs" data-view="songs">曲</a>
+    <a href="#lessons" data-view="lessons">レッスン</a>
+    <a href="#settings" data-view="settings">設定</a>
+  </nav>
+  <button type="button" class="midi-pill" id="midiPill"><i></i>電子ドラムをつなぐ</button>
+  <a class="family" href="https://u-aim.com/">U-AIM<span aria-hidden="true"> ↗</span></a>
+</header>
+
+<main id="main">
+
+<!-- ============ free play ============ -->
+<section id="view-play" class="view">
+  <div class="stage">
+    <div class="stage-glow" aria-hidden="true"></div>
+    <div id="kit" class="kit" aria-label="ドラムセット(叩けます)"></div>
+    <p id="tapToStart" class="tap-start" aria-live="polite"><span>どこかを叩くと音が出ます</span><small>キーボードなら F でスネア、Space でキック</small></p>
+  </div>
+  <div class="toolbar" role="toolbar" aria-label="演奏の道具">
+    <div class="tool-group">
+      <span class="tool-cap">音色</span>
+      <div class="kit-picker"></div>
+    </div>
+    <div class="tool-group metro">
+      <span class="tool-cap">メトロノーム</span>
+      <button type="button" class="btn icon" id="metroBtn" aria-pressed="false" aria-label="メトロノーム"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5L9 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 16 17 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <span id="metroDots" class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <label class="bpm"><input type="range" id="bpm" min="40" max="240" step="1" aria-label="テンポ"><output id="bpmOut">100</output><small>BPM</small></label>
+      <button type="button" class="btn small ghost" id="tapTempo">タップ</button>
+    </div>
+    <div class="tool-group rec">
+      <span class="tool-cap">録音</span>
+      <button type="button" class="btn rec-btn" id="recBtn"><i aria-hidden="true"></i><span>録音</span></button>
+      <button type="button" class="btn" id="recPlay" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg><span>再生</span></button>
+      <button type="button" class="btn ghost" id="recSave" disabled title="MIDIファイルとして保存">MIDIで保存</button>
+      <label class="check"><input type="checkbox" id="recWithClick" checked><span>クリックを鳴らして録る</span></label>
+      <span id="recInfo" class="rec-info"></span>
+    </div>
+  </div>
+
+  <article class="about">
+    <div class="about-head">
+      <p class="kicker">Free · No sign-up · Web MIDI</p>
+      <h1>ブラウザで叩けるドラム。<br>キーボードでも、指でも、電子ドラムでも。</h1>
+      <p class="lead">U-AIM DRUMは、開いてすぐ叩けるドラムセットです。流れてくる譜面に合わせて叩くゲーム、テンポを落としてくり返せる練習、基本の8ビートから始まるレッスンまで、すべて無料で使えます。</p>
+      <div class="cta"><a class="btn primary big" href="#songs">曲で遊ぶ</a><a class="btn big" href="#lessons">レッスンから始める</a></div>
+    </div>
+    <div class="features">
+      <section><h2><span>01</span>3つの叩き方</h2><p>パソコンはキーボード、スマホやタブレットは指で、本格的に練習するならUSBの電子ドラムを。ChromeかEdgeなら電子ドラムをそのまま認識し、パッドの割り当ても自由に変えられます。</p></section>
+      <section><h2><span>02</span>譜面ゲーム</h2><p>奥から流れてくるノーツが手前の線に来た瞬間に叩きます。判定はPERFECT・GREAT・GOOD・MISSの4段階。叩くのが「はやい」か「おそい」かも表示されます。</p></section>
+      <section><h2><span>03</span>練習の道具</h2><p>好きな小節だけをループ、テンポは50%から120%、メトロノーム、お手本の音。結果画面では小節ごとの出来を色で表示し、苦手な4小節をそのまま練習できます。</p></section>
+      <section><h2><span>04</span>14のレッスン</h2><p>8ビート、4つ打ち、16ビート、オープンハイハット、フィルイン、シャッフル、ゴーストノート、ツーバス、リニアまで。90%以上で叩けるたびにテンポが5%ずつ上がります。</p></section>
+      <section><h2><span>05</span>録音とMIDI書き出し</h2><p>叩いたフレーズを録音してその場で聞き返せます。MIDIファイルで保存すれば、DAWや作曲アプリに持っていけます。</p></section>
+      <section><h2><span>06</span>自分の譜面も</h2><p>ドラム入りのMIDIファイルや、Clone Hero形式の譜面(.chart・notes.mid)と音源を読み込んで練習できます。ファイルは端末の中だけで処理され、送信されません。</p></section>
+    </div>
+    <section class="keys-help">
+      <h2>キーボードの割り当て</h2>
+      <div class="keymap">
+        <div><kbd>W</kbd><kbd>U</kbd><span>クラッシュ</span></div>
+        <div><kbd>D</kbd><kbd>A</kbd><span>ハイハット(閉)</span></div>
+        <div><kbd>E</kbd><span>ハイハット(開)</span></div>
+        <div><kbd>S</kbd><span>ハイハットペダル</span></div>
+        <div><kbd>F</kbd><span>スネア</span></div>
+        <div><kbd>G</kbd><span>リム(クロススティック)</span></div>
+        <div><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><span>ハイタム・ロータム・フロア</span></div>
+        <div><kbd>I</kbd><kbd>O</kbd><span>ライド・ライドベル</span></div>
+        <div><kbd class="wide">Space</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd><span>キック</span></div>
+        <div><kbd>Shift</kbd><span>押しながらで弱く(ゴースト)</span></div>
+      </div>
+    </section>
+    <section class="faq">
+      <h2>よくある質問</h2>
+      <details><summary>電子ドラムをつないで遊べますか?</summary><p>はい。USBでパソコンにつなぎ、ChromeかEdgeで右上の「電子ドラムをつなぐ」を押してください。Roland・YAMAHA・ALESISなど、General MIDIの標準的な割り当てならそのまま使えます。合わないパッドは「設定」で叩いて割り当て直せます。Safariは電子ドラムの接続(Web MIDI)に対応していません。</p></details>
+      <details><summary>音が遅れて聞こえます</summary><p>Bluetoothのイヤホンやスピーカーは音が大きく遅れます。有線のヘッドホンか本体のスピーカーがおすすめです。譜面ゲームで判定がずれるときは、「設定」の「タイミング調整」で自動で合わせられます。電子ドラムの音だけで叩きたいときは、「電子ドラムの音もアプリで鳴らす」をオフにしてください。</p></details>
+      <details><summary>スマホで音が出ません</summary><p>マナーモード(消音スイッチ)がオンだと、iPhoneでは音が出ないことがあります。スイッチを切り替えて、もう一度画面を叩いてください。</p></details>
+      <details><summary>記録はどこに保存されますか?</summary><p>スコアや設定は、お使いのブラウザの中(この端末)にだけ保存されます。アカウント登録はありません。</p></details>
+      <details><summary>ドラムの音はどこから?</summary><p>サンプル音源は使わず、すべての音をブラウザの中で合成しています。曲とレッスンのリズム・伴奏もこのサイトのために作ったオリジナルです。</p></details>
+    </section>
+  </article>
+</section>
+
+<!-- ============ songs ============ -->
+<section id="view-songs" class="view list-view" hidden>
+  <header class="view-head">
+    <p class="kicker">Songs</p>
+    <h2>曲で遊ぶ</h2>
+    <p>伴奏に合わせて叩くオリジナル曲。最後まで叩くとスコアとランクが出ます。</p>
+  </header>
+  <div class="cards" id="songList"></div>
+  <section class="import">
+    <div>
+      <h3>自分の譜面で遊ぶ</h3>
+      <p>ドラム入りのMIDIファイル(.mid)、またはClone Hero形式の曲フォルダ(notes.chart / notes.mid と音源)を選んでください。ファイルはこの端末の中だけで読み込まれます。</p>
+      <label class="check"><input type="checkbox" id="muteDrumStems" checked><span>音源のドラムパート(drums.ogg など)は鳴らさない</span></label>
+    </div>
+    <div class="import-btns">
+      <label class="btn primary file">ファイルを選ぶ<input type="file" id="importFiles" multiple accept=".mid,.midi,.chart,.ini,.ogg,.opus,.mp3,.wav,.m4a,.flac"></label>
+      <label class="btn file">フォルダを選ぶ<input type="file" id="importFolder" webkitdirectory multiple></label>
+      <p id="importMsg" class="import-msg" aria-live="polite"></p>
+    </div>
+  </section>
+</section>
+
+<!-- ============ lessons ============ -->
+<section id="view-lessons" class="view list-view" hidden>
+  <header class="view-head">
+    <p class="kicker">Lessons</p>
+    <h2>レッスン</h2>
+    <p>短いリズムをくり返し叩いて体に入れます。90%以上で1周できるたびにテンポが上がり、100%で完成です。</p>
+  </header>
+  <div id="lessonList"></div>
+</section>
+
+<!-- ============ game ============ -->
+<section id="view-game" class="view" hidden>
+  <div class="game">
+    <div class="g-top">
+      <button type="button" class="btn icon ghost" id="closeGame" aria-label="曲の一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="g-title"><strong id="gameTitle"></strong><small id="gameSub"></small></div>
+      <div class="g-score"><span id="passInfo" class="pass"></span><b id="score">0</b><small>正確さ <span id="acc">—</span></small></div>
+    </div>
+    <div class="g-field">
+      <canvas id="highway" aria-label="譜面"></canvas>
+      <div id="combo" class="combo" aria-live="off"></div>
+      <div id="lanePads" class="lane-pads"></div>
+      <div id="startVeil" class="veil">
+        <div class="veil-card">
+          <button type="button" class="play-big" id="startBtn" aria-label="スタート"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+          <p class="veil-t">スタート <kbd>Enter</kbd></p>
+          <p id="startHint" class="veil-s"></p>
+          <div class="lane-legend">
+            <span style="--c:#f6c453"><kbd>W</kbd>CR</span><span style="--c:#58d3c9"><kbd>D</kbd>HH</span><span style="--c:#ff5d6c"><kbd>F</kbd>SN</span><span style="--c:#7aa7ff"><kbd>J</kbd>T1</span><span style="--c:#9b8cff"><kbd>K</kbd>T2</span><span style="--c:#c77dff"><kbd>L</kbd>FT</span><span style="--c:#ffa45c"><kbd>I</kbd>RD</span><span style="--c:#ff8a3d"><kbd>Space</kbd>キック</span>
+          </div>
+        </div>
+      </div>
+      <div id="pauseVeil" class="veil" hidden>
+        <div class="veil-card"><p class="veil-t">一時停止中</p><button type="button" class="btn primary" id="resumeBtn">続ける(1小節前から)</button></div>
+      </div>
+      <div id="results" class="veil results" hidden></div>
+    </div>
+    <div class="g-ctrl" role="toolbar" aria-label="練習の設定">
+      <button type="button" class="btn icon" id="playBtn" aria-label="再生"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+      <button type="button" class="btn icon ghost" id="restartBtn" aria-label="最初から"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.05-4.95M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <label class="sel"><span>テンポ</span><select id="speed"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="120">120%</option></select></label>
+      <div class="loop-box" id="loopBox">
+        <label class="check"><input type="checkbox" id="loopOn"><span>ループ</span></label>
+        <label class="sel mini"><select id="loopA" aria-label="ループの開始小節"></select></label><span class="to">〜</span><label class="sel mini"><select id="loopB" aria-label="ループの終わりの小節"></select></label><span class="to">小節</span>
+        <label class="check"><input type="checkbox" id="autoTempo"><span>クリアで速く</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="metroOn"><span>クリック</span></label>
+      <label class="sel"><span>お手本</span><select id="guideSel"><option value="0">なし</option><option value="0.18">小</option><option value="0.35">中</option><option value="0.6">大</option></select></label>
+      <label class="check"><input type="checkbox" id="autoOn"><span>自動演奏</span></label>
+    </div>
+  </div>
+</section>
+
+<!-- ============ settings ============ -->
+<section id="view-settings" class="view list-view" hidden>
+  <header class="view-head">
+    <p class="kicker">Settings</p>
+    <h2>設定</h2>
+    <p>設定はこの端末のブラウザに保存されます。</p>
+  </header>
+  <form id="settingsForm" class="settings" onsubmit="return false">
+    <section class="panel">
+      <h3>音</h3>
+      <div class="row"><span>音色</span><div class="kit-picker"></div></div>
+      <label class="row"><span>ドラムの音量</span><input type="range" min="0" max="1" step="0.05" data-set="volDrums"><output data-out="volDrums"></output></label>
+      <label class="row"><span>伴奏・曲の音量</span><input type="range" min="0" max="1" step="0.05" data-set="volMusic"><output data-out="volMusic"></output></label>
+      <label class="row"><span>クリックの音量</span><input type="range" min="0" max="1" step="0.05" data-set="volClick"><output data-out="volClick"></output></label>
+      <label class="row"><span>響き(リバーブ)</span><input type="range" min="0" max="2" step="0.1" data-set="reverb"><output data-out="reverb"></output></label>
+    </section>
+
+    <section class="panel" id="midiPanel">
+      <h3>電子ドラム(USB MIDI)</h3>
+      <p class="note">ChromeかEdgeで使えます。つないだあとパッドを叩くと、下の表の行が光ります。合わないパッドは「割り当て」を押してから叩いてください。</p>
+      <div class="row"><button type="button" class="btn primary" id="connectMidi">電子ドラムをつなぐ</button><ul id="midiDevices" class="devices"></ul></div>
+      <p id="midiLast" class="midi-last"></p>
+      <label class="row check-row"><input type="checkbox" data-set="hitSound"><span>電子ドラムの音もアプリで鳴らす<small>本体の音だけで叩くならオフ</small></span></label>
+      <div id="mapTable" class="maptable"></div>
+      <button type="button" class="btn small ghost" id="resetMap">割り当てを標準に戻す</button>
+    </section>
+
+    <section class="panel">
+      <h3>タイミング調整</h3>
+      <p class="note">クリックに合わせて20回叩くと、入力の遅れを自動で測って合わせます。Bluetoothイヤホンを使うときも、ここで合わせると判定がずれにくくなります。</p>
+      <div class="row"><button type="button" class="btn primary" id="calibBtn">自動で調整する</button><button type="button" class="btn calib-tap" id="calibTap" hidden>ここを叩く</button></div>
+      <p id="calibMsg" class="calib-msg" aria-live="polite"></p>
+      <label class="row"><span>入力のずれ</span><input type="range" min="-200" max="300" step="5" data-set="inputOffset"><output data-out="inputOffset"></output></label>
+      <label class="row"><span>表示のずれ</span><input type="range" min="-200" max="200" step="5" data-set="visualOffset"><output data-out="visualOffset"></output></label>
+      <label class="row"><span>読み込んだ音源のずれ</span><input type="range" min="-0.5" max="0.5" step="0.01" data-set="trackOffset"><output data-out="trackOffset"></output></label>
+    </section>
+
+    <section class="panel">
+      <h3>譜面ゲーム</h3>
+      <label class="row"><span>ノーツの速さ</span><input type="range" min="0.6" max="2" step="0.1" data-set="noteSpeed"><output data-out="noteSpeed"></output></label>
+      <label class="row check-row"><input type="checkbox" data-set="easy"><span>かんたん判定<small>シンバル同士・タム同士はどれを叩いてもOK</small></span></label>
+      <label class="row check-row"><input type="checkbox" data-set="countIn"><span>始まる前に4拍カウント</span></label>
+      <label class="row check-row"><input type="checkbox" data-set="showTiming"><span>「はやい・おそい」を表示</span></label>
+      <label class="row check-row"><input type="checkbox" data-set="reduceFx"><span>光や動きを減らす</span></label>
+    </section>
+
+    <section class="panel">
+      <h3>データ</h3>
+      <div class="row"><button type="button" class="btn ghost" id="resetSettings">設定を戻す</button><button type="button" class="btn ghost danger" id="clearRecords">記録を消す</button></div>
+    </section>
+  </form>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-brand">U-AIM <em>DRUM</em></p>
+    <p>音はすべてブラウザで合成しています。曲・レッスンはこのサイトのオリジナルです。記録と設定はこの端末だけに保存されます。</p>
+    <nav aria-label="U-AIMのサイト"><a href="https://u-aim.com/">U-AIM</a><a href="https://shogi.u-aim.com/">詰将棋</a><a href="https://lang.u-aim.com/">ことばラボ</a><a href="https://spirit.u-aim.com/">Myon</a><a href="https://aim.u-aim.com/">AIM UNIVERSITY</a><a href="https://app.u-aim.com/">U-AIM APP</a></nav>
+    <p class="copy">© U-AIM</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js?v=1"></script>
+</body>
+</html>
