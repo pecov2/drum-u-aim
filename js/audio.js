@@ -1,5 +1,5 @@
 // Audio engine: one AudioContext, pre-rendered kits, hit playback, clocks.
-import { KITS, renderKit, makeImpulse } from './kits.js?v=15';
+import { KITS, renderKit, makeImpulse } from './kits.js?v=16';
 
 const AC = window.AudioContext || window.webkitAudioContext;
 const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;

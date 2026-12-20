@@ -1,5 +1,5 @@
 // Every way to hit a drum ends up here: keyboard, pointer (mouse / touch / pen) and Web MIDI.
-import { GM } from './chart.js?v=15';
+import { GM } from './chart.js?v=16';
 
 const subs = new Set();
 export function onHit(fn) { subs.add(fn); return () => subs.delete(fn); }
