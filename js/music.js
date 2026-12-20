@@ -1,5 +1,5 @@
 // Backing band for the built-in songs: a synth bass and an electric-piano style chord voice.
-import { audio } from './audio.js?v=11';
+import { audio } from './audio.js?v=12';
 
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 

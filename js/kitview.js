@@ -1,5 +1,5 @@
 // The playable drum kit on screen.
-import { KEY_LABEL } from './input.js?v=11';
+import { KEY_LABEL } from './input.js?v=12';
 
 export const PADS = [
   { id: 'crash', label: 'クラッシュ', type: 'cym', color: '#ffb81c' },

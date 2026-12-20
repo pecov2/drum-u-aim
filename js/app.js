@@ -1,11 +1,11 @@
-import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=11';
-import { KITS } from './kits.js?v=11';
-import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=11';
-import { KitView, PADS } from './kitview.js?v=11';
-import { songArt, lessonArt } from './art.js?v=11';
-import { SONGS, LEVELS, PACKS } from './songs.js?v=11';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=11';
-import { Game, JUDGE_LABEL } from './game.js?v=11';
+import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=12';
+import { KITS } from './kits.js?v=12';
+import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=12';
+import { KitView, PADS } from './kitview.js?v=12';
+import { songArt, lessonArt } from './art.js?v=12';
+import { SONGS, LEVELS, PACKS } from './songs.js?v=12';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=12';
+import { Game, JUDGE_LABEL } from './game.js?v=12';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

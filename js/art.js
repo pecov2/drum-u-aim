@@ -1,5 +1,5 @@
 // Little tile pictures for the song and lesson cards. All drawn here, in a 64×64 box.
-import { LANES, KICK } from './chart.js?v=11';
+import { LANES, KICK } from './chart.js?v=12';
 
 const W = '#fff';
 const Y = '#ffd23f';
