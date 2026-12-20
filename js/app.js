@@ -1,11 +1,11 @@
-import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=10';
-import { KITS } from './kits.js?v=10';
-import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=10';
-import { KitView, PADS } from './kitview.js?v=10';
-import { songArt, lessonArt } from './art.js?v=10';
-import { SONGS, LEVELS, PACKS } from './songs.js?v=10';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=10';
-import { Game, JUDGE_LABEL } from './game.js?v=10';
+import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=11';
+import { KITS } from './kits.js?v=11';
+import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=11';
+import { KitView, PADS } from './kitview.js?v=11';
+import { songArt, lessonArt } from './art.js?v=11';
+import { SONGS, LEVELS, PACKS } from './songs.js?v=11';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=11';
+import { Game, JUDGE_LABEL } from './game.js?v=11';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -335,7 +335,12 @@ function placeLanePads(rect) {
 function hud(s) {
   const c = game.chart; if (!c) return;
   const N = c.judged.length || 1;
-  $('#combo').textContent = s.combo >= 4 ? s.combo : '';
+  const cb = $('#combo'); const prev = +cb.dataset.n || 0;
+  cb.textContent = s.combo >= 4 ? s.combo : ''; cb.dataset.n = s.combo;
+  if (s.combo > prev && s.combo >= 4 && !settings.reduceFx && cb.animate) {
+    const ms = s.combo % 50 === 0;
+    cb.animate([{ transform: `translate(-50%, -50%) scale(${ms ? 1.6 : 1.14})` }, { transform: 'translate(-50%, -50%) scale(1)' }], { duration: ms ? 420 : 140, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
+  }
   $('#combo').classList.toggle('big', s.combo >= 50);
   $('#score').textContent = game.loop ? '練習' : game.score().toLocaleString();
   $('#acc').textContent = s.n ? `${(s.sum / s.n * 100).toFixed(1)}%` : '—';
@@ -456,8 +461,8 @@ function showResults(r) {
   el.innerHTML = `<div class="res-card">
     <p class="res-kicker">${esc(current.title)} ・ ${DIFF_NAME[curDiff]}${game.speed !== 1 ? ` ・ テンポ${Math.round(game.speed * 100)}%` : ''}</p>
     <div class="res-rank rank-${r.rank}">${r.rank}</div>
-    <p class="res-score">${r.score.toLocaleString()}${isNew ? '<span class="newrec">自己ベスト</span>' : ''}${game.usedAuto ? '<span class="newrec auto">自動演奏(記録なし)</span>' : ''}</p>
-    <p class="res-stars" aria-label="星${r.stars}">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></p>
+    <p class="res-score"><span id="resNum">${r.score.toLocaleString()}</span>${isNew ? '<span class="newrec">自己ベスト</span>' : ''}${game.usedAuto ? '<span class="newrec auto">自動演奏(記録なし)</span>' : ''}</p>
+    <p class="res-stars" aria-label="星${r.stars}">${Array.from({ length: 5 }, (_, i) => (i < r.stars ? `<b style="--d:${i}">★</b>` : '<i>★</i>')).join('')}</p>
     <dl class="res-grid">
       <div><dt>正確さ</dt><dd>${(r.acc * 100).toFixed(1)}%</dd></div>
       <div><dt>最大コンボ</dt><dd>${r.maxCombo}${r.full ? ' <small>フルコンボ</small>' : ''}</dd></div>
@@ -476,10 +481,33 @@ function showResults(r) {
     </div>
   </div>`;
   el.hidden = false;
+  celebrate(r, isNew);
   $('#again').onclick = startGame;
   $('#toList').onclick = () => { location.hash = current.kind === 'lesson' ? 'lessons' : 'songs'; };
   const ws = weakSpan(r);
   if (ws) $('#practiceWeak').onclick = () => { $('#loopOn').checked = true; $('#loopA').value = ws.a; $('#loopB').value = ws.b; syncLoopUI(); setSpeedUI(0.8); startGame(); };
+}
+// score counts up, and a good run gets a little confetti
+function celebrate(r, isNew) {
+  const calm = settings.reduceFx || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) return;
+  const num = $('#resNum'); const t0 = performance.now(); const dur = 900;
+  const tick = (now) => { const k = Math.min(1, (now - t0) / dur); const e = 1 - Math.pow(1 - k, 3); num.textContent = Math.round(r.score * e).toLocaleString(); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  if (!(r.rank === 'S' || r.rank === 'SS' || r.full || isNew)) return;
+  const cols = ['#ff5d55', '#2f7bff', '#ffc531', '#1fcf9c', '#8a63ff', '#ff8a3d'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.background = cols[i % cols.length]; c.style.left = (40 + Math.random() * 20) + 'vw';
+    if (i % 3 === 0) c.style.borderRadius = '50%';
+    document.body.appendChild(c);
+    const x = (Math.random() - 0.5) * 520, y = 160 + Math.random() * 360, rot = (Math.random() - 0.5) * 900;
+    c.animate([
+      { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+      { transform: `translate(${x * 0.6}px, ${-120 - Math.random() * 120}px) rotate(${rot / 2}deg)`, opacity: 1, offset: 0.35 },
+      { transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`, opacity: 0 },
+    ], { duration: 1500 + Math.random() * 900, delay: 250 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' }).onfinish = () => c.remove();
+  }
 }
 function tendency(r) {
   const off = r.early + r.late; if (off < 6) return r.miss ? '' : 'タイミングはぴったり。';

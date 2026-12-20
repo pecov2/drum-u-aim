@@ -1,7 +1,7 @@
 // The note highway: scheduling, drawing and judging.
-import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=10';
-import { bass, keys, pad, lead } from './music.js?v=10';
-import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=10';
+import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=11';
+import { bass, keys, pad, lead } from './music.js?v=11';
+import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=11';
 
 export const WIN = { perfect: 0.042, great: 0.085, good: 0.13 };
 const VALUE = { perfect: 1, great: 0.7, good: 0.4, miss: 0 };
@@ -422,6 +422,19 @@ export class Game {
         }
         g.globalAlpha = 1;
       }
+    }
+
+    // count-in: 4, 3, 2, 1 popping in the middle of the highway
+    if (c && songNow < 0 && songNow > -c.beat * 4 - 0.05) {
+      const k = Math.ceil(-songNow / c.beat - 1e-6); const fr = 1 - ((-songNow / c.beat) - (k - 1));
+      const pop = fr < 0.18 ? 0.6 + (fr / 0.18) * 0.55 : 1.15 - Math.min(1, (fr - 0.18) / 0.3) * 0.15;
+      const size = Math.min(this.W, this.H) * 0.16 * pop;
+      g.save(); g.globalAlpha = Math.max(0, 1 - Math.max(0, fr - 0.6) / 0.4);
+      g.font = `900 ${Math.round(size)}px Nunito, "M PLUS Rounded 1c", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const cols = ['#2f7bff', '#1fcf9c', '#ffb81c', '#ff5d55']; const y = this.hitY * 0.46;
+      g.lineWidth = size * 0.12; g.strokeStyle = '#ffffff'; g.lineJoin = 'round'; g.strokeText(String(k), cx, y);
+      g.fillStyle = cols[(4 - k) % 4]; g.fillText(String(k), cx, y);
+      g.restore();
     }
 
     // hit line and targets
