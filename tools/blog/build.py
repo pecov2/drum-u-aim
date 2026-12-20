@@ -72,8 +72,9 @@ def grid_html(pats, name, caption):
                 cls += ' b'
             cells.append('<i class="%s"></i>' % cls.strip())
         out.append('<div class="g-row" style="--c:%s"><span class="g-lab">%s<kbd>%s</kbd></span>%s</div>' % (col, lab, kb, ''.join(cells)))
-    leg = '●=叩く　大きい●=強く(アクセント)　○=ごく小さく(ゴースト)'
-    out.append('<figcaption>%s<small>%s。%s</small></figcaption></figure>' % (html.escape(caption), '1小節を3連符で12に分けた図' if trip else '1小節を16分音符で16に分けた図', leg))
+    allc = ''.join(p.values())
+    leg = '色のついたマス=叩く' + ('、白い点=強く(アクセント)' if 'X' in allc else '') + ('、枠だけ=ごく小さく(ゴースト)' if 'o' in allc else '')
+    out.append('<figcaption>%s<small>%s。%s。</small></figcaption></figure>' % (html.escape(caption), '1小節を3連符で12に分けた図' if trip else '1小節を16分音符で16に分けた図', leg))
     return '\n'.join(out)
 
 # ---------------------------------------------------------------- tiny markdown
