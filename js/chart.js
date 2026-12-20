@@ -292,3 +292,37 @@ export function writeMidi(hits, bpm = 120) {
   const len = bytes.length; const trk = [0x4d, 0x54, 0x72, 0x6b, (len >>> 24) & 255, (len >> 16) & 255, (len >> 8) & 255, len & 255];
   return new Uint8Array([...head, ...trk, ...bytes]);
 }
+
+// ---------------- difficulty ----------------
+// "hard" is the full chart. "normal" drops sixteenths and ghost notes; when that changes little
+// (or the result is still very busy) it goes down to the beat. "easy" stays on the beat and, where the
+// kick or snare plays, leaves out the hi-hat/ride so each beat is one or two hits.
+export const DIFFS = [{ id: 'easy', name: 'かんたん' }, { id: 'normal', name: 'ふつう' }, { id: 'hard', name: 'むずかしい' }];
+function gridPos(chart, n) {
+  const b = chart.bars[n.bar] || chart.bars[0]; const nb = chart.bars[n.bar + 1];
+  const len = (nb ? nb.t : b.t + chart.barDur) - b.t;
+  return Math.round(((n.t - b.t) / len) * 48); // 12 units per beat
+}
+function pick(chart, keep) {
+  const notes = chart.notes.filter((n) => !n.lane || keep(n)).map((n) => ({ ...n }));
+  return notes;
+}
+export function withDifficulty(chart, diff) {
+  if (diff === 'hard') return chart;
+  const onBeat = (n) => n.vel >= 0.5 && (gridPos(chart, n) % 12 === 0 || (n.lane === 'cr' && gridPos(chart, n) % 6 === 0));
+  const onEighth = (n) => { const q = gridPos(chart, n); return n.vel >= 0.5 && (q % 6 === 0 || q % 12 === 8); };
+  const judged = (arr) => arr.filter((n) => n.lane).length;
+  const full = judged(chart.notes);
+  const key = (n) => Math.round(n.t * 1000);
+  const thin = (arr) => { // drop hi-hat/ride where kick, snare or crash already plays
+    const strong = new Set(arr.filter((n) => n.lane === 'kick' || n.lane === 'sn' || n.lane === 'cr').map(key));
+    return arr.filter((n) => !n.lane || !(n.lane === 'hh' || n.lane === 'rd') || !strong.has(key(n)));
+  };
+  let notes;
+  if (diff === 'normal') {
+    notes = pick(chart, onEighth);
+    if (judged(notes) > full * 0.9) notes = thin(notes);
+    if (judged(notes) > full * 0.9 || judged(notes) / chart.duration > 7) notes = pick(chart, onBeat);
+  } else notes = thin(pick(chart, onBeat));
+  return finalize({ ...chart, notes, judged: null, diff });
+}

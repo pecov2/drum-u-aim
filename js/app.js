@@ -3,7 +3,7 @@ import { KITS } from './kits.js';
 import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js';
 import { KitView, PADS } from './kitview.js';
 import { SONGS, LEVELS, PACKS } from './songs.js';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM } from './chart.js';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js';
 import { Game, JUDGE_LABEL } from './game.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -188,21 +188,31 @@ rec.ui();
 function stars(n) { return '<span class="lv" aria-label="難しさ' + n + '">' + '●'.repeat(n) + '<i>' + '●'.repeat(5 - n) + '</i></span>'; }
 function fmtTime(s) { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 const chartCache = {};
-function chartOf(song) { return chartCache[song.id] || (chartCache[song.id] = buildSong(song)); }
+function chartOf(song, diff = 'hard') {
+  const base = chartCache[song.id] || (chartCache[song.id] = buildSong(song));
+  if (diff === 'hard') return base;
+  const k = song.id + '@' + diff; return chartCache[k] || (chartCache[k] = withDifficulty(base, diff));
+}
+const DIFF_NAME = Object.fromEntries(DIFFS.map((d) => [d.id, d.name]));
+const bestKey = (id, diff) => (diff === 'hard' ? id : `${id}@${diff}`);
+function defaultDiff(song) { return (settings.diffs && settings.diffs[song.id]) || (song.kind === 'lesson' ? 'hard' : 'normal'); }
 function bestBadge(id) {
-  const b = best[id]; if (!b) return '<span class="best none">未プレイ</span>';
-  if (b.loopBest != null && b.score == null) return `<span class="best">練習ベスト ${Math.round(b.loopBest * 100)}%</span>`;
-  return `<span class="best rank-${b.rank}">${b.rank}<small>${b.score.toLocaleString()}</small></span>`;
+  // the best score over all difficulties, labelled with its difficulty
+  let b = null, dn = '';
+  for (const d of DIFFS) { const x = best[bestKey(id, d.id)]; if (x && x.score != null && (!b || b.score == null || x.score > b.score)) { b = x; dn = d.name; } else if (x && !b) { b = x; dn = d.name; } }
+  if (!b) return '<span class="best none">未プレイ</span>';
+  if (b.score == null) return `<span class="best">練習ベスト ${Math.round((b.loopBest || 0) * 100)}%</span>`;
+  return `<span class="best rank-${b.rank}"><small>${dn}</small>${b.rank}<small>${b.score.toLocaleString()}</small></span>`;
 }
 function songCard(s) {
-  const c = chartOf(s);
+  const c = chartOf(s); const ce = chartOf(s, 'easy');
   return `<a class="song-card" href="#game/${s.id}" style="--hue:${s.hue ?? lessonHue(s)}">
     <span class="sc-art" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="sc-body">
       <span class="sc-top">${s.genre ? `<em>${esc(s.genre)}</em>` : `<em>Lv.${s.level} ${LEVELS[s.level]}</em>`}${stars(s.level)}</span>
       <strong>${esc(s.title)}</strong>
       <span class="sc-desc">${esc(s.desc)}</span>
-      <span class="sc-meta"><span>BPM ${s.bpm}</span><span>${fmtTime(c.duration)}</span><span>${c.judged.length}ノーツ</span>${bestBadge(s.id)}</span>
+      <span class="sc-meta"><span>BPM ${s.bpm}</span><span>${fmtTime(c.duration)}</span><span title="かんたん〜むずかしい">${ce.judged.length}〜${c.judged.length}ノーツ</span>${bestBadge(s.id)}</span>
     </span>
   </a>`;
 }
@@ -225,7 +235,7 @@ const game = new Game($('#highway'), {
   onState: (st) => { $('#playBtn').classList.toggle('playing', st === 'play'); $('#playBtn').setAttribute('aria-label', st === 'play' ? '一時停止' : '再開'); $('#pauseVeil').hidden = st !== 'pause'; },
   onJudge: (res, s) => hud(s),
   onPass: (idx, acc) => {
-    const id = current.id; const pct = Math.round(acc * 100);
+    const id = bestKey(current.id, curDiff); const pct = Math.round(acc * 100);
     $('#passInfo').innerHTML = `${idx}周目 <b>${pct}%</b>`;
     if (!game.usedAuto) { const b = best[id] || (best[id] = {}); if (b.loopBest == null || acc > b.loopBest) { b.loopBest = acc; saveBest(); } }
     if (settings.autoTempo && acc >= 0.9 && game.speed < 1 - 1e-6) {
@@ -263,10 +273,13 @@ function hud(s) {
 
 function setSpeedUI(v) { $('#speed').value = String(Math.round(v * 100)); }
 
+let curDiff = 'normal', baseChart = null, curAudio = null;
 async function openSong(song, extra = {}) {
-  current = song;
-  const chart = extra.chart || chartOf(song);
+  current = song; baseChart = extra.chart || null; curAudio = extra.audioBuf || null;
+  curDiff = defaultDiff(song);
+  const chart = chartForDiff();
   show('game');
+  renderDiffUI();
   $('#gameTitle').textContent = song.title;
   $('#gameSub').textContent = song.kind === 'lesson' ? `レッスン Lv.${song.level} ・ ${song.desc}` : `${song.genre || song.artist || ''} ・ BPM ${Math.round(chart.bpm)}`;
   // loop: lessons loop the whole thing by default
@@ -281,13 +294,35 @@ async function openSong(song, extra = {}) {
   $('#autoOn').checked = false; settings.autoplay = false;
   $('#autoTempo').checked = !!settings.autoTempo;
   $('#passInfo').textContent = '';
-  game.load(chart, { speed: +$('#speed').value / 100, loop: loopFromUI(), audioBuf: extra.audioBuf || null });
+  game.load(chart, { speed: +$('#speed').value / 100, loop: loopFromUI(), audioBuf: curAudio });
   syncLoopUI();
   hud(game.stats);
   $('#results').hidden = true; $('#startVeil').hidden = false; $('#pauseVeil').hidden = true;
   $('#startHint').textContent = song.kind === 'lesson' ? '最初に4拍カウントが入ります。ループして何周でも練習できます。' : '最初に4拍カウントが入ります。最後まで叩くと結果が出ます。';
   requestAnimationFrame(() => game.resize());
 }
+function chartForDiff() {
+  if (!baseChart) return chartOf(current, curDiff);
+  if (curDiff === 'hard') return baseChart;
+  return withDifficulty(baseChart, curDiff);
+}
+function renderDiffUI() {
+  const counts = Object.fromEntries(DIFFS.map((d) => [d.id, (baseChart ? (d.id === 'hard' ? baseChart : withDifficulty(baseChart, d.id)) : chartOf(current, d.id)).judged.length]));
+  $('#diffSeg').innerHTML = DIFFS.map((d) => `<button type="button" class="diff-btn${d.id === curDiff ? ' on' : ''}" data-diff="${d.id}" aria-pressed="${d.id === curDiff}"><b>${d.name}</b><small>${counts[d.id]}ノーツ</small></button>`).join('');
+  $('#diffCtl').value = curDiff;
+}
+function setDiff(d) {
+  if (d === curDiff) return;
+  curDiff = d; settings.diffs = { ...(settings.diffs || {}), [current.id]: d }; save();
+  const wasRunning = game.running;
+  game.load(chartForDiff(), { speed: +$('#speed').value / 100, loop: loopFromUI(), audioBuf: curAudio });
+  renderDiffUI(); hud(game.stats); $('#passInfo').textContent = '';
+  $('#results').hidden = true; $('#pauseVeil').hidden = true; $('#startVeil').hidden = false;
+  $('#playBtn').classList.remove('playing');
+  if (wasRunning) toast(`${DIFF_NAME[d]}に変えました。スタートで始まります`);
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-diff]'); if (b) setDiff(b.dataset.diff); });
+$('#diffCtl').addEventListener('change', (e) => setDiff(e.target.value));
 function loopFromUI() {
   if (!$('#loopOn').checked) return null;
   let a = +$('#loopA').value, b = +$('#loopB').value; if (b <= a) b = a + 1;
@@ -336,7 +371,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 
 function showResults(r) {
   try { wakeLock?.release(); } catch (e) { /* */ }
-  const id = current.id; const prev = best[id] || {};
+  const id = bestKey(current.id, curDiff); const prev = best[id] || {};
   const counts = current.builtin !== false && !game.usedAuto;
   const isNew = counts && (!prev.score || r.score > prev.score);
   if (counts) {
@@ -348,7 +383,7 @@ function showResults(r) {
   }
   const el = $('#results');
   el.innerHTML = `<div class="res-card">
-    <p class="res-kicker">${esc(current.title)}${game.speed !== 1 ? ` ・ テンポ${Math.round(game.speed * 100)}%` : ''}</p>
+    <p class="res-kicker">${esc(current.title)} ・ ${DIFF_NAME[curDiff]}${game.speed !== 1 ? ` ・ テンポ${Math.round(game.speed * 100)}%` : ''}</p>
     <div class="res-rank rank-${r.rank}">${r.rank}</div>
     <p class="res-score">${r.score.toLocaleString()}${isNew ? '<span class="newrec">自己ベスト</span>' : ''}${game.usedAuto ? '<span class="newrec auto">自動演奏(記録なし)</span>' : ''}</p>
     <p class="res-stars" aria-label="星${r.stars}">${'★'.repeat(r.stars)}<i>${'★'.repeat(5 - r.stars)}</i></p>
