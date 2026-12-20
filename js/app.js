@@ -1,11 +1,11 @@
-import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=12';
-import { KITS } from './kits.js?v=12';
-import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=12';
-import { KitView, PADS } from './kitview.js?v=12';
-import { songArt, lessonArt } from './art.js?v=12';
-import { SONGS, LEVELS, PACKS } from './songs.js?v=12';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=12';
-import { Game, JUDGE_LABEL } from './game.js?v=12';
+import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=14';
+import { KITS } from './kits.js?v=14';
+import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=14';
+import { KitView, PADS } from './kitview.js?v=14';
+import { songArt, lessonArt } from './art.js?v=14';
+import { SONGS, LEVELS, PACKS } from './songs.js?v=14';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=14';
+import { Game, JUDGE_LABEL } from './game.js?v=14';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -55,11 +55,21 @@ function show(v) {
   for (const x of views) $(`#view-${x}`).hidden = x !== v;
   $$('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.view === v || (v === 'game' && a.dataset.view === (current?.kind === 'lesson' ? 'lessons' : 'songs')) ? 'page' : 'false'));
   document.body.dataset.view = v;
+  moveTabInd();
   if (v === 'play') requestAnimationFrame(() => kit.intro());
   if (v === 'songs' || v === 'lessons') renderLists();
   if (v === 'settings') renderSettings();
   window.scrollTo(0, 0);
 }
+// the blue pill under the tabs slides to the current one
+function moveTabInd() {
+  const nav = $('.tabs'); const ind = $('.tab-ind'); const a = $('.tabs a[aria-current="page"]');
+  if (!nav || !ind || !a) return;
+  ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  if (!nav.classList.contains('ready')) requestAnimationFrame(() => nav.classList.add('ready'));
+}
+window.addEventListener('resize', moveTabInd);
+document.fonts?.ready.then(moveTabInd);
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('game/')) { const s = SONGS.find((x) => x.id === h.slice(5)); if (s) { openSong(s); return; } location.hash = 'songs'; return; }
@@ -357,6 +367,8 @@ async function openSong(song, extra = {}) {
   show('game');
   renderDiffUI();
   $('#gameTitle').textContent = song.title;
+  const art = $('#gameArt'); art.style.setProperty('--hue', song.hue ?? (song.kind === 'lesson' ? lessonHue(song) : 210));
+  art.innerHTML = song.builtin === false ? songArt({ id: '' }) : song.kind === 'lesson' ? lessonArt(chartOf(song, 'hard')) : songArt(song);
   $('#gameSub').textContent = song.kind === 'lesson' ? `レッスン Lv.${song.level} ・ ${song.desc}` : `${song.genre || song.artist || ''} ・ BPM ${Math.round(chart.bpm)}`;
   // loop: lessons loop the whole thing by default
   const lsel = [$('#loopA'), $('#loopB')];

@@ -13,7 +13,7 @@
 <meta property="og:title" content="ブラウザで叩けるドラム｜U-AIM DRUM">
 <meta property="og:description" content="キーボード・タップ・電子ドラムで叩ける。譜面ゲーム、ループ練習、レッスン、録音まで無料で。">
 <meta property="og:url" content="https://drum.u-aim.com/">
-<meta property="og:image" content="https://drum.u-aim.com/og.png?v=12">
+<meta property="og:image" content="https://drum.u-aim.com/og.png?v=14">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@700;800;900&display=swap">
-<link rel="stylesheet" href="/css/style.css?v=12">
-<link rel="modulepreload" href="/js/app.js?v=12">
+<link rel="stylesheet" href="/css/style.css?v=14">
+<link rel="modulepreload" href="/js/app.js?v=14">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"U-AIM DRUM","alternateName":["drum.u-aim.com","U-AIM ドラム"],"url":"https://drum.u-aim.com/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"U-AIM DRUM ブラウザで叩けるドラム","url":"https://drum.u-aim.com/","applicationCategory":"MusicApplication","operatingSystem":"Web","inLanguage":"ja","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"キーボード・タップ・USB電子ドラム(Web MIDI)で叩けるドラム。譜面ゲーム、ループ練習、レッスン、録音とMIDI書き出し。"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -43,6 +43,7 @@
     <span class="brand-t"><b>U-AIM <em>DRUM</em></b><small>ブラウザで叩けるドラム</small></span>
   </a>
   <nav class="tabs" aria-label="メニュー">
+    <span class="tab-ind" aria-hidden="true"></span>
     <a href="#play" data-view="play">叩く</a>
     <a href="#songs" data-view="songs">曲</a>
     <a href="#lessons" data-view="lessons">レッスン</a>
@@ -179,7 +180,7 @@
   <div class="game">
     <div class="g-top">
       <button type="button" class="btn icon ghost" id="closeGame" aria-label="曲の一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="g-title"><strong id="gameTitle"></strong><small id="gameSub"></small></div>
+      <span id="gameArt" class="g-art" aria-hidden="true"></span><div class="g-title"><strong id="gameTitle"></strong><small id="gameSub"></small></div>
       <div class="g-score"><span id="passInfo" class="pass"></span><b id="score">0</b><small>正確さ <span id="acc">—</span></small></div>
     </div>
     <div class="g-field">
@@ -292,7 +293,7 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="/js/app.js?v=12"></script>
+<script type="module" src="/js/app.js?v=14"></script>
 <script src="/ads.js" defer></script>
 </body>
 </html>

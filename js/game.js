@@ -1,7 +1,7 @@
 // The note highway: scheduling, drawing and judging.
-import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=12';
-import { bass, keys, pad, lead } from './music.js?v=12';
-import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=12';
+import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js?v=14';
+import { bass, keys, pad, lead } from './music.js?v=14';
+import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js?v=14';
 
 export const WIN = { perfect: 0.042, great: 0.085, good: 0.13 };
 const VALUE = { perfect: 1, great: 0.7, good: 0.4, miss: 0 };
@@ -422,6 +422,13 @@ export class Game {
         }
         g.globalAlpha = 1;
       }
+    }
+
+    // song progress, a slim bar just above the far end of the highway
+    if (c && c.duration > 0 && !this.loop) {
+      const w = Wb * top.s; const x = cx - w / 2; const y = Math.max(6, top.y - 16); const f = Math.max(0, Math.min(1, songNow / c.duration));
+      g.fillStyle = 'rgba(36,34,44,0.08)'; roundRect(g, x, y, w, 6, 3); g.fill();
+      if (f > 0) { const pg = g.createLinearGradient(x, 0, x + w, 0); pg.addColorStop(0, '#2f7bff'); pg.addColorStop(0.5, '#8a63ff'); pg.addColorStop(1, '#ff5d55'); g.fillStyle = pg; roundRect(g, x, y, Math.max(6, w * f), 6, 3); g.fill(); }
     }
 
     // count-in: 4, 3, 2, 1 popping in the middle of the highway
