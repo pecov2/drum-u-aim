@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 POSTS = os.path.join(ROOT, 'tools', 'blog', 'posts')
 OUT = os.path.join(ROOT, 'blog')
 SITE = 'https://drum.u-aim.com'
-CSSV = '1'
+CSSV = '2'
 
 CATS = [
     ('start', 'はじめる', 'ドラムを始めたばかりの人へ。セットの名前、持ち方、最初の練習。'),
