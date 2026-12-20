@@ -447,3 +447,6 @@ body[data-view="game"] .toast { bottom: 90px; }
 .maprow > * { min-width: 0; }
 .maptable { min-width: 0; }
 @media (max-width: 380px) { .maptable { grid-template-columns: minmax(0, 1fr) !important; } .maprow kbd { display: none; } .maprow { grid-template-columns: 4.6em minmax(0, 1fr) auto; } }
+
+/* blog link in the header: hidden on the narrowest phones, where the footer and the guide section still link to it */
+@media (max-width: 430px) { .tabs a.tab-blog { display: none; } }
