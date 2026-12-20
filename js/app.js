@@ -1,10 +1,11 @@
-import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js';
-import { KITS } from './kits.js';
-import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js';
-import { KitView, PADS } from './kitview.js';
-import { SONGS, LEVELS, PACKS } from './songs.js';
-import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js';
-import { Game, JUDGE_LABEL } from './game.js';
+import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, audibleNow } from './audio.js?v=10';
+import { KITS } from './kits.js?v=10';
+import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js?v=10';
+import { KitView, PADS } from './kitview.js?v=10';
+import { songArt, lessonArt } from './art.js?v=10';
+import { SONGS, LEVELS, PACKS } from './songs.js?v=10';
+import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM, DIFFS, withDifficulty } from './chart.js?v=10';
+import { Game, JUDGE_LABEL } from './game.js?v=10';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -270,14 +271,14 @@ function bestBadge(id) {
   // the best score over all difficulties, labelled with its difficulty
   let b = null, dn = '';
   for (const d of DIFFS) { const x = best[bestKey(id, d.id)]; if (x && x.score != null && (!b || b.score == null || x.score > b.score)) { b = x; dn = d.name; } else if (x && !b) { b = x; dn = d.name; } }
-  if (!b) return '<span class="best none">未プレイ</span>';
+  if (!b) return '';
   if (b.score == null) return `<span class="best">練習ベスト ${Math.round((b.loopBest || 0) * 100)}%</span>`;
   return `<span class="best rank-${b.rank}"><small>${dn}</small>${b.rank}<small>${b.score.toLocaleString()}</small></span>`;
 }
 function songCard(s) {
   const c = chartOf(s); const ce = chartOf(s, 'easy');
   return `<a class="song-card" href="#game/${s.id}" style="--hue:${s.hue ?? lessonHue(s)}">
-    <span class="sc-art" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="sc-art" aria-hidden="true">${s.kind === 'lesson' ? lessonArt(chartOf(s, 'hard')) : songArt(s)}</span>
     <span class="sc-body">
       <span class="sc-top">${s.genre ? `<em>${esc(s.genre)}</em>` : `<em>Lv.${s.level} ${LEVELS[s.level]}</em>`}${stars(s.level)}</span>
       <strong>${esc(s.title)}</strong>
