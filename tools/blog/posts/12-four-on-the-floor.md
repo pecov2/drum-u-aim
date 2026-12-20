@@ -47,4 +47,8 @@ U-AIM DRUMのオリジナル曲「City Lights」は、4つ打ちで踊るディ�
 
 [[app:#game/city-lights|「City Lights」を叩く|入門レベル。4つ打ちで1曲通せます]]
 
+もっと今どきのダンス曲なら、EDMのオリジナル曲「Starlight Drop」も4つ打ちです。スネアの連打で盛り上げてから、サビで一気に開きます。
+
+[[app:#game/starlight-drop|「Starlight Drop」を叩く|EDM・初級。BPM126の4つ打ち]]
+
 > キックを踏み続けるのがつらいときは、難易度を「かんたん」にするか、テンポを80%くらいに落とします。足の疲れは、慣れるとかなり減ります。
