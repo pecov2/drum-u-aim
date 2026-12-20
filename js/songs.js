@@ -56,6 +56,15 @@ const P = {
   hanaB:   { rd: 'x.x.x.x.x.x.x.x.', rb: 'x.......x.......', sn: '....X.......X...', bd: 'x..x..x.x.x..x..' },
   hanaPre: { hh: 'x.x.x.x.x.x.x.x.', sn: '....x..x....x..x', bd: 'x.......x.x.....' },
   hanaF:   { sn: 'xxx.xx..........', t1: '......xx.x......', t2: '..........xx.x..', t3: '..............xx', bd: 'x.......x.......' },
+  twoBeat: { hh: '..x...x...x...x.', sn: '....x.......x...', bd: 'x.......x.......' },
+  twoBeatB:{ ho: '..x...x...x...x.', hp: 'x...x...x...x...', sn: '....x.......x...', bd: 'x.......x.x.....' },
+  march:   { hh: 'x.x.x.x.x.x.x.x.', sn: '....x..x....x...', bd: 'x.......x.......' },
+  marchB:  { rd: 'x.x.x.x.x.x.x.x.', sn: '....x..x....x.x.', bd: 'x.......x.x.....' },
+  rag:     { hh: 'x.x.x.x.x.x.x.x.', sn: '....x.......x.x.', bd: 'x.......x.......' },
+  ragB:    { rd: 'x.x.x.x.x.x.x.x.', rb: 'x.......x.......', sn: '....x.......x...', bd: 'x.....x.x.......' },
+  ballad:  { hh: 'x...x...x...x...', rm: '....x.......x...', bd: 'x.......x.......' },
+  balladR: { rd: 'x.x.x.x.x.x.x.x.', sn: '....x.......x...', bd: 'x.....x.x.......' },
+  easyF:   { hh: 'x.x.x.x.........', sn: '........x.x.x.x.', bd: 'x.......' + '........' },
   hanaF2:  { sn: '..x..x..x..x..xx', t1: '.x..x.....x.....', t3: '...x..x..x..x...', bd: 'x.......x.......' },
 };
 
@@ -90,8 +99,69 @@ export const SONGS = [
   { id: 'l5-2', kind: 'lesson', level: 5, title: 'ドラムンベース', bpm: 172, desc: 'キックとスネアの2ステップ。速いテンポで手足をばらばらに動かす。', keys: 'pad', bass: 'kick',
     arr: [{ p: 'dnb', n: 2, ch: 'Fm Fm' }, { p: 'dnb2', n: 2, ch: 'Db Eb' }] },
 
+
+  // ---------- みんな知ってる名曲 (public domain melodies, arranged here)
+  { id: 'twinkle', kind: 'song', pack: 'classic', hue: 52, level: 1, title: 'きらきら星', genre: 'フランス民謡', bpm: 96, desc: 'いちばんやさしい8ビート。キックは1拍目と3拍目だけ。', keys: 'half', bass: 'quarter',
+    arr: [
+      { p: 'intro', n: 1, ch: 'C' },
+      { p: 'b8', n: 12, ch: 'C F,C F,C G,C C,F C,G C,F C,G C F,C F,C G,C', mel: 'C5:4 C5:4 G5:4 G5:4|A5:4 A5:4 G5:8|F5:4 F5:4 E5:4 E5:4|D5:4 D5:4 C5:8|G5:4 G5:4 F5:4 F5:4|E5:4 E5:4 D5:8|G5:4 G5:4 F5:4 F5:4|E5:4 E5:4 D5:8|C5:4 C5:4 G5:4 G5:4|A5:4 A5:4 G5:8|F5:4 F5:4 E5:4 E5:4|D5:4 D5:4 C5:8' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'largo', kind: 'song', pack: 'classic', hue: 28, level: 1, title: '家路', genre: 'ドヴォルザーク', bpm: 72, desc: 'ゆっくりのバラード。前半はリムで静かに、後半はライドで広げる。', keys: 'pad', bass: 'quarter',
+    arr: [
+      { p: 'ballad', n: 8, ch: 'C C,Am G G C C,Am G C', mel: 'E5:6 G5:2 G5:8|E5:6 D5:2 C5:8|D5:4 E5:4 G5:4 E5:4|D5:16|E5:6 G5:2 G5:8|E5:6 D5:2 C5:8|D5:4 E5:4 D5:4 C5:4|C5:16' },
+      { p: 'balladR', n: 8, fill: 'easyF', crash: true, ch: 'C C,Am G G C C,Am G C', mel: 'E5:6 G5:2 G5:8|E5:6 D5:2 C5:8|D5:4 E5:4 G5:4 E5:4|D5:16|E5:6 G5:2 G5:8|E5:6 D5:2 C5:8|D5:4 E5:4 D5:4 C5:4|C5:16' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'camptown', kind: 'song', pack: 'classic', hue: 95, level: 1, title: '草競馬', genre: 'フォスター', bpm: 108, desc: '裏拍のハイハットで軽快に。2回目はオープンハイハット。', keys: 'off', bass: 'quarter',
+    arr: [
+      { p: 'twoBeat', n: 10, fill: 'easyF', ch: 'C C C G7,C C C F C C G7,C', mel: 'G5:2 G5:2 E5:2 G5:2 A5:2 G5:2 E5:4|E5:4 D5:4 E5:4 D5:4|G5:2 G5:2 E5:2 G5:2 A5:2 G5:2 E5:4|D5:4 E5:4 D5:4 C5:4|C5:6 C5:2 E5:4 G5:4|C6:12 R:4|A5:6 A5:2 C6:4 A5:4|G5:12 R:4|G5:4 G5:2 E5:2 E5:2 G5:2 G5:2 E5:2|D5:4 E5:2 D5:2 C5:8' },
+      { p: 'twoBeatB', n: 10, fill: 'easyF', crash: true, ch: 'C C C G7,C C C F C C G7,C', mel: 'G5:2 G5:2 E5:2 G5:2 A5:2 G5:2 E5:4|E5:4 D5:4 E5:4 D5:4|G5:2 G5:2 E5:2 G5:2 A5:2 G5:2 E5:4|D5:4 E5:4 D5:4 C5:4|C5:6 C5:2 E5:4 G5:4|C6:12 R:4|A5:6 A5:2 C6:4 A5:4|G5:12 R:4|G5:4 G5:2 E5:2 E5:2 G5:2 G5:2 E5:2|D5:4 E5:2 D5:2 C5:8' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'ode-to-joy', kind: 'song', pack: 'classic', hue: 205, level: 1, title: '歓喜の歌', genre: 'ベートーヴェン「第九」', bpm: 112, desc: '基本の8ビートで1曲通す。2回目はフィルとクラッシュが入る。', keys: 'whole', bass: 'quarter',
+    arr: [
+      { p: 'intro', n: 1, ch: 'C' },
+      { p: 'b8', n: 16, fill: 'fill1', ch: 'C G C G C G C G,C G G,C G G C G C G,C', mel: 'E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|E5:6 D5:2 D5:8|E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|D5:6 C5:2 C5:8|D5:4 D5:4 E5:4 C5:4|D5:4 E5:2 F5:2 E5:4 C5:4|D5:4 E5:2 F5:2 E5:4 D5:4|C5:4 D5:4 G4:8|E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|D5:6 C5:2 C5:8' },
+      { p: 'b8b', n: 16, fill: 'fill1', crash: true, ch: 'C G C G C G C G,C G G,C G G C G C G,C', mel: 'E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|E5:6 D5:2 D5:8|E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|D5:6 C5:2 C5:8|D5:4 D5:4 E5:4 C5:4|D5:4 E5:2 F5:2 E5:4 C5:4|D5:4 E5:2 F5:2 E5:4 D5:4|C5:4 D5:4 G4:8|E5:4 E5:4 F5:4 G5:4|G5:4 F5:4 E5:4 D5:4|C5:4 C5:4 D5:4 E5:4|D5:6 C5:2 C5:8' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'jingle-bells', kind: 'song', pack: 'classic', hue: 150, level: 2, title: 'ジングルベル', genre: 'ピアポント', bpm: 132, desc: '裏打ちのハイハットで跳ねる。2回目はキックが増える。', keys: 'off', bass: 'quarter',
+    arr: [
+      { p: 'intro', n: 1, ch: 'C' },
+      { p: 'twoBeat', n: 16, fill: 'easyF', ch: 'C C C C F C D7 G7 C C C C F C G7 C', mel: 'E5:4 E5:4 E5:8|E5:4 E5:4 E5:8|E5:4 G5:4 C5:6 D5:2|E5:16|F5:4 F5:4 F5:6 F5:2|F5:4 E5:4 E5:4 E5:2 E5:2|E5:4 D5:4 D5:4 E5:4|D5:8 G5:8|E5:4 E5:4 E5:8|E5:4 E5:4 E5:8|E5:4 G5:4 C5:6 D5:2|E5:16|F5:4 F5:4 F5:4 F5:4|F5:4 E5:4 E5:4 E5:2 E5:2|G5:4 G5:4 F5:4 D5:4|C5:16' },
+      { p: 'twoBeatB', n: 16, fill: 'fill1', crash: true, ch: 'C C C C F C D7 G7 C C C C F C G7 C', mel: 'E5:4 E5:4 E5:8|E5:4 E5:4 E5:8|E5:4 G5:4 C5:6 D5:2|E5:16|F5:4 F5:4 F5:6 F5:2|F5:4 E5:4 E5:4 E5:2 E5:2|E5:4 D5:4 D5:4 E5:4|D5:8 G5:8|E5:4 E5:4 E5:8|E5:4 E5:4 E5:8|E5:4 G5:4 C5:6 D5:2|E5:16|F5:4 F5:4 F5:4 F5:4|F5:4 E5:4 E5:4 E5:2 E5:2|G5:4 G5:4 F5:4 D5:4|C5:16' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'saints', kind: 'song', pack: 'classic', hue: 330, level: 2, title: '聖者の行進', genre: 'アメリカ民謡', bpm: 116, desc: 'マーチのリズム。4拍目の前の小さなスネアがポイント。', keys: 'half', bass: 'quarter',
+    arr: [
+      { p: 'march', n: 16, fill: 'easyF', ch: 'C C C C C C C G7 C C7 F F C C G7 C', mel: 'R:4 C5:4 E5:4 F5:4|G5:16|R:4 C5:4 E5:4 F5:4|G5:16|R:4 C5:4 E5:4 F5:4|G5:8 E5:8|C5:8 E5:8|D5:16|R:4 E5:4 E5:4 D5:4|C5:12 C5:4|E5:8 G5:4 G5:4|G5:4 F5:12|R:4 E5:4 F5:4 G5:4|E5:8 C5:8|D5:16|C5:16' },
+      { p: 'marchB', n: 16, fill: 'fill1', crash: true, ch: 'C C C C C C C G7 C C7 F F C C G7 C', mel: 'R:4 C5:4 E5:4 F5:4|G5:16|R:4 C5:4 E5:4 F5:4|G5:16|R:4 C5:4 E5:4 F5:4|G5:8 E5:8|C5:8 E5:8|D5:16|R:4 E5:4 E5:4 D5:4|C5:12 C5:4|E5:8 G5:4 G5:4|G5:4 F5:12|R:4 E5:4 F5:4 G5:4|E5:8 C5:8|D5:16|C5:16' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
+  { id: 'canon', kind: 'song', pack: 'classic', hue: 265, level: 2, title: 'カノン', genre: 'パッヘルベル', bpm: 78, desc: '同じコード進行がくり返す名曲。少しずつ叩く音を増やしていく。', keys: 'pad', bass: 'quarter',
+    arr: [
+      { p: 'ballad', n: 4, ch: 'D,A Bm,F#m G,D G,A', mel: 'F#5:8 E5:8|D5:8 C#5:8|B4:8 A4:8|B4:8 C#5:8' },
+      { p: 'b8', n: 4, crash: true, ch: 'D,A Bm,F#m G,D G,A', mel: 'D6:4 C#6:4 B5:4 A5:4|G5:4 F#5:4 G5:4 E5:4|D5:4 F#5:4 A5:4 G5:4|F#5:4 D5:4 F#5:4 E5:4' },
+      { p: 'balladR', n: 4, crash: true, ch: 'D,A Bm,F#m G,D G,A', mel: 'D5:2 F#5:2 A5:2 G5:2 F#5:2 D5:2 F#5:2 E5:2|D5:2 B4:2 D5:2 A5:2 G5:2 B5:2 A5:2 G5:2|F#5:2 D5:2 E5:2 C#6:2 D6:2 F#6:2 A6:2 A5:2|B5:2 G5:2 A5:2 F#5:2 D5:2 D6:4 C#6:2' },
+      { p: 'balladR', n: 4, fill: 'fill1', ch: 'D,A Bm,F#m G,D G,A', mel: 'D6:4 C#6:4 B5:4 A5:4|G5:4 F#5:4 G5:4 E5:4|D5:4 F#5:4 A5:4 G5:4|F#5:4 D5:4 F#5:4 E5:4' },
+      { p: 'rockEnd', n: 1, ch: 'D', mel: 'D5:16' },
+    ] },
+  { id: 'entertainer', kind: 'song', pack: 'classic', hue: 18, level: 3, title: 'エンターテイナー', genre: 'ジョプリン', bpm: 132, desc: 'ラグタイム。スネアの小さな「タタッ」で跳ねる感じを出す。', keys: 'stab', bass: 'quarter',
+    arr: [
+      { p: 'rag', n: 12, fill: 'easyF', ch: 'C C C G7,C C C D7 G7 C C C G7,C', mel: 'R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:2 C6:2 D6:2 D#6:2 E6:2 C6:2 D6:2 E6:2|E6:2 B5:2 D6:4 C6:8|R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:4 A5:2 G5:2 F#5:2 A5:2 C6:2 E6:2|E6:2 D6:2 C6:2 A5:2 D6:8|R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:2 C6:2 D6:2 D#6:2 E6:2 C6:2 D6:2 E6:2|E6:2 B5:2 D6:4 C6:8' },
+      { p: 'ragB', n: 12, fill: 'fill1', crash: true, ch: 'C C C G7,C C C D7 G7 C C C G7,C', mel: 'R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:2 C6:2 D6:2 D#6:2 E6:2 C6:2 D6:2 E6:2|E6:2 B5:2 D6:4 C6:8|R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:4 A5:2 G5:2 F#5:2 A5:2 C6:2 E6:2|E6:2 D6:2 C6:2 A5:2 D6:8|R:8 D5:1 D#5:1 E5:2 C6:2 E5:2|C6:2 E5:2 C6:12|R:2 C6:2 D6:2 D#6:2 E6:2 C6:2 D6:2 E6:2|E6:2 B5:2 D6:4 C6:8' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C6:16' },
+    ] },
+  { id: 'cancan', kind: 'song', pack: 'classic', hue: 0, level: 4, title: '天国と地獄', genre: 'オッフェンバック', bpm: 160, desc: '運動会でおなじみの速いギャロップ。サビはクラッシュを刻む。', keys: 'off', bass: 'eighth',
+    arr: [
+      { p: 'punkA', n: 8, fill: 'punkF', ch: 'C G7 G7 C C G7 G7 C', mel: 'C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 C6:2|B5:2 A5:2 G5:2 F5:2 E5:2 D5:2 C5:4|C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 G5:2|E5:2 D5:2 C5:4 C5:8' },
+      { p: 'punkB', n: 8, fill: 'punkF', crash: true, ch: 'C G7 G7 C C G7 G7 C', mel: 'C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 C6:2|B5:2 A5:2 G5:2 F5:2 E5:2 D5:2 C5:4|C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 G5:2|E5:2 D5:2 C5:4 C5:8' },
+      { p: 'punkA', n: 8, crash: true, ch: 'C G7 G7 C C G7 G7 C', mel: 'C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 C6:2|B5:2 A5:2 G5:2 F5:2 E5:2 D5:2 C5:4|C5:4 D5:2 F5:2 E5:2 D5:2 G5:4|G5:4 G5:2 A5:2 E5:2 F5:2 D5:4|D5:4 D5:2 F5:2 E5:2 D5:2 C5:2 G5:2|E5:2 D5:2 C5:4 C5:8' },
+      { p: 'rockEnd', n: 1, ch: 'C', mel: 'C5:16' },
+    ] },
   // ---------- songs
-  { id: 'neon-run', kind: 'song', hue: 345, level: 2, title: 'Neon Run', genre: 'ロック', bpm: 120, desc: '王道の8ビート・ロック。サビでオープンハイハット。', keys: 'whole', bass: 'eighth',
+  { id: 'neon-run', kind: 'song', pack: 'original', hue: 345, level: 2, title: 'Neon Run', genre: 'ロック', bpm: 120, desc: '王道の8ビート・ロック。サビでオープンハイハット。', keys: 'whole', bass: 'eighth',
     arr: [
       { p: 'intro', n: 1, ch: 'Am' },
       { p: 'rockA', n: 8, fill: 'rockF', crash: true, ch: 'Am F C G' },
@@ -100,7 +170,7 @@ export const SONGS = [
       { p: 'rockB', n: 8, fill: 'rockF', crash: true, ch: 'F G Em Am', keys: 'pad' },
       { p: 'rockEnd', n: 1, ch: 'Am' },
     ] },
-  { id: 'city-lights', kind: 'song', hue: 195, level: 1, title: 'City Lights', genre: 'ディスコ', bpm: 116, desc: '4つ打ちで踊る。まずはキックとハイハットだけ合わせてもOK。', keys: 'off', bass: 'octave',
+  { id: 'city-lights', kind: 'song', pack: 'original', hue: 195, level: 1, title: 'City Lights', genre: 'ディスコ', bpm: 116, desc: '4つ打ちで踊る。まずはキックとハイハットだけ合わせてもOK。', keys: 'off', bass: 'octave',
     arr: [
       { p: 'discoBrk', n: 4, ch: 'Dm7 G7 Cmaj7 Am7' },
       { p: 'disco', n: 8, fill: 'discoF', crash: true, ch: 'Dm7 G7 Cmaj7 Am7' },
@@ -109,7 +179,7 @@ export const SONGS = [
       { p: 'disco', n: 8, fill: 'discoF', crash: true, ch: 'Fmaj7 Em7 Dm7 G7', keys: 'stab' },
       { p: 'rockEnd', n: 1, ch: 'Cmaj7' },
     ] },
-  { id: 'sunday-drive', kind: 'song', hue: 42, level: 2, title: 'Sunday Drive', genre: 'ポップ', bpm: 100, desc: '16分のハイハットで軽やかに。サビはライドに持ち替え。', keys: 'stab', bass: 'kick',
+  { id: 'sunday-drive', kind: 'song', pack: 'original', hue: 42, level: 2, title: 'Sunday Drive', genre: 'ポップ', bpm: 100, desc: '16分のハイハットで軽やかに。サビはライドに持ち替え。', keys: 'stab', bass: 'kick',
     arr: [
       { p: 'popPre', n: 4, ch: 'Fmaj7 Em7 Dm7 Cmaj7', keys: 'pad' },
       { p: 'popA', n: 8, fill: 'popF', crash: true, ch: 'Fmaj7 Em7 Dm7 Cmaj7' },
@@ -118,14 +188,14 @@ export const SONGS = [
       { p: 'popB', n: 8, fill: 'popF', crash: true, ch: 'Dm7 G7 Em7 Am7', keys: 'whole' },
       { p: 'rockEnd', n: 1, ch: 'Fmaj7' },
     ] },
-  { id: 'midnight-shuffle', kind: 'song', hue: 222, level: 3, title: 'Midnight Shuffle', genre: 'ブルース', bpm: 96, desc: '12小節ブルース。ライドで跳ねて、2周目からハイハットへ。', keys: 'stab', bass: 'walk',
+  { id: 'midnight-shuffle', kind: 'song', pack: 'original', hue: 222, level: 3, title: 'Midnight Shuffle', genre: 'ブルース', bpm: 96, desc: '12小節ブルース。ライドで跳ねて、2周目からハイハットへ。', keys: 'stab', bass: 'walk',
     arr: [
       { p: 'bluesA', n: 12, fill: 'bluesF', crash: true, ch: 'A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7' },
       { p: 'bluesB', n: 12, fill: 'bluesF', crash: true, ch: 'A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7' },
       { p: 'bluesA', n: 12, fill: 'bluesF', crash: true, ch: 'A7 D7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7' },
       { p: 'bluesEnd', n: 1, ch: 'A7' },
     ] },
-  { id: 'ghost-funk', kind: 'song', hue: 150, level: 4, title: 'Ghost Funk', genre: 'ファンク', bpm: 94, desc: 'ゴーストノートが主役のファンク。小さい音ほど丁寧に。', keys: 'stab', bass: 'kick',
+  { id: 'ghost-funk', kind: 'song', pack: 'original', hue: 150, level: 4, title: 'Ghost Funk', genre: 'ファンク', bpm: 94, desc: 'ゴーストノートが主役のファンク。小さい音ほど丁寧に。', keys: 'stab', bass: 'kick',
     arr: [
       { p: 'funkA', n: 8, fill: 'funkF', crash: true, ch: 'E9 E9 A9 E9' },
       { p: 'funkB', n: 8, fill: 'funkF', crash: true, ch: 'A9 A9 E9 E9' },
@@ -133,7 +203,7 @@ export const SONGS = [
       { p: 'funkB', n: 8, fill: 'funkF', crash: true, ch: 'B7 A9 E9 E9' },
       { p: 'rockEnd', n: 1, ch: 'E9' },
     ] },
-  { id: 'overdrive', kind: 'song', hue: 8, level: 4, title: 'Overdrive', genre: 'パンク', bpm: 168, desc: '速い2ビートで突っ走る。サビはクラッシュを刻み続ける。', keys: 'none', bass: 'eighth',
+  { id: 'overdrive', kind: 'song', pack: 'original', hue: 8, level: 4, title: 'Overdrive', genre: 'パンク', bpm: 168, desc: '速い2ビートで突っ走る。サビはクラッシュを刻み続ける。', keys: 'none', bass: 'eighth',
     arr: [
       { p: 'punkA', n: 8, fill: 'punkF', crash: true, ch: 'E C G D' },
       { p: 'punkB', n: 8, fill: 'punkF', crash: true, ch: 'C D E E' },
@@ -141,7 +211,7 @@ export const SONGS = [
       { p: 'punkB', n: 8, fill: 'punkF', crash: true, ch: 'C D E E' },
       { p: 'rockEnd', n: 1, ch: 'E' },
     ] },
-  { id: 'hanabi', kind: 'song', hue: 290, level: 5, title: '花火', genre: 'J-ロック', bpm: 150, desc: '16分の手数とタム回し。サビは2回ごとに違うフィル。', keys: 'whole', bass: 'kick',
+  { id: 'hanabi', kind: 'song', pack: 'original', hue: 290, level: 5, title: '花火', genre: 'J-ロック', bpm: 150, desc: '16分の手数とタム回し。サビは2回ごとに違うフィル。', keys: 'whole', bass: 'kick',
     arr: [
       { p: 'hanaPre', n: 4, fill: 'hanaF', crash: true, ch: 'Bb C Am Dm' },
       { p: 'hanaA', n: 8, fill: 'hanaF2', crash: true, ch: 'Bb C Am Dm' },
@@ -153,4 +223,8 @@ export const SONGS = [
 ];
 
 export const PATTERNS = P;
+export const PACKS = [
+  { id: 'classic', name: 'みんな知ってる名曲', desc: 'きらきら星から天国と地獄まで。作曲者が亡くなって長い年月がたち、著作権の切れた名曲を、このサイトで編曲しました。メロディに合わせて叩けます。' },
+  { id: 'original', name: 'オリジナル曲', desc: 'U-AIM DRUMのために作った曲。ロック、ディスコ、ファンクなど、ジャンルごとの叩き方が身につきます。' },
+];
 export const LEVELS = ['', '入門', '初級', '中級', '上級', '達人'];

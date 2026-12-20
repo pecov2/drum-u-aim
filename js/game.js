@@ -1,12 +1,11 @@
 // The note highway: scheduling, drawing and judging.
 import { audio, ensure, hit, click, audibleNow, audibleAt } from './audio.js';
-import { bass, keys, pad } from './music.js';
+import { bass, keys, pad, lead } from './music.js';
 import { LANES, KICK, LANE_OF, GROUP, barAt } from './chart.js';
 
 export const WIN = { perfect: 0.042, great: 0.085, good: 0.13 };
 const VALUE = { perfect: 1, great: 0.7, good: 0.4, miss: 0 };
 export const JUDGE_LABEL = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD', miss: 'MISS' };
-const JUDGE_COLOR = { perfect: '#ffe08a', great: '#7ef0d4', good: '#9fb8ff', miss: '#ff6b7a' };
 
 export class Game {
   constructor(canvas, opts) {
@@ -153,7 +152,7 @@ export class Game {
         const e = bk[this.bcursor++]; const at = toCtx(e.t); const dur = e.dur / seg.speed;
         if (at < ctx.currentTime - 0.01) continue;
         const d = this.bus.music;
-        if (e.type === 'bass') bass(e.midi, at, dur, e.vel, d); else if (e.type === 'keys') keys(e.tones, at, dur, e.vel, d); else pad(e.tones, at, dur, e.vel, d);
+        if (e.type === 'bass') bass(e.midi, at, dur, e.vel, d); else if (e.type === 'keys') keys(e.tones, at, dur, e.vel, d); else if (e.type === 'lead') lead(e.midi, at, dur, e.vel, d); else pad(e.tones, at, dur, e.vel, d);
       }
       // metronome
       if (this.o.settings.metronome) {
@@ -450,18 +449,6 @@ export class Game {
       if (f.big) { g.beginPath(); g.arc(x, hy, 8 + k * 20, 0, Math.PI * 2); g.fillStyle = hexA('#ffffff', 0.35 * (1 - k)); g.fill(); }
     }
 
-    // judgement popup
-    if (this.popup && now - this.popup.at < 520) {
-      const k = (now - this.popup.at) / 520; const p = this.popup;
-      g.globalAlpha = 1 - k * k;
-      g.textAlign = 'center'; g.font = `800 ${Math.round(Math.min(34, W / 16) * (1.1 - k * 0.15))}px "Avenir Next", "Segoe UI", system-ui, sans-serif`;
-      g.fillStyle = JUDGE_COLOR[p.res]; g.fillText(JUDGE_LABEL[p.res], cx, hy - H * 0.17 - k * 10);
-      if (p.res !== 'perfect' && p.res !== 'miss' && this.o.settings.showTiming !== false) {
-        g.font = `600 ${Math.round(Math.min(14, W / 40))}px system-ui, sans-serif`; g.fillStyle = 'rgba(255,255,255,0.7)';
-        g.fillText(p.dt < 0 ? 'はやい' : 'おそい', cx, hy - H * 0.17 + 20 - k * 10);
-      }
-      g.globalAlpha = 1;
-    }
   }
 
   drawKick(y, s, vel) {

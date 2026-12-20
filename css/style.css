@@ -208,6 +208,11 @@ body.loading-kit .tap-start span::after { content: " …"; }
 .best.none { color: var(--dim); font-weight: 500; font-family: var(--ff); }
 .rank-SS, .rank-S { color: var(--gold); } .rank-A { color: #ffa45c; } .rank-B { color: #7ef0d4; } .rank-C { color: #9fb8ff; } .rank-D { color: var(--mute); }
 .lesson-level { margin-bottom: 40px; }
+.pack { margin-bottom: 44px; }
+.pack-head { display: flex; align-items: baseline; gap: 12px; }
+.pack-head h3 { margin: 0; font-size: 22px; }
+.pack-head span { font-family: var(--fl); font-size: 13px; color: var(--hot); }
+.pack > p { margin: 4px 0 16px; color: var(--mute); font-size: 14px; max-width: 46em; }
 .lesson-level h3 { display: flex; align-items: baseline; gap: 12px; font-size: 20px; margin: 0 0 14px; }
 .lesson-level h3 span { font-family: var(--fl); font-size: 13px; color: var(--hot); letter-spacing: .1em; }
 .import { margin-top: 40px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; padding: 26px; border-radius: 18px; border: 1px dashed var(--line2); background: rgba(255,255,255,.02); }

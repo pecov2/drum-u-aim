@@ -2,7 +2,7 @@ import { audio, ensure, loadKit, hit, click, setVolume, setReverb, audibleAt, au
 import { KITS } from './kits.js';
 import { onHit, emit, midi, connectMidi, resetMap, saveMap, KEY_LABEL } from './input.js';
 import { KitView, PADS } from './kitview.js';
-import { SONGS, LEVELS } from './songs.js';
+import { SONGS, LEVELS, PACKS } from './songs.js';
 import { buildSong, chartFromMidi, chartFromDotChart, writeMidi, LANES, KICK, GM } from './chart.js';
 import { Game, JUDGE_LABEL } from './game.js';
 
@@ -194,7 +194,10 @@ function songCard(s) {
 }
 function lessonHue(s) { const base = [0, 172, 38, 330, 262, 12][s.level] || 200; const n = +(s.id.split('-')[1] || 1); return (base + (n - 1) * 18) % 360; }
 function renderLists() {
-  $('#songList').innerHTML = SONGS.filter((s) => s.kind === 'song').sort((a, b) => a.level - b.level).map(songCard).join('');
+  $('#songList').innerHTML = PACKS.map((p) => {
+    const list = SONGS.filter((s) => s.kind === 'song' && s.pack === p.id).sort((a, b) => a.level - b.level);
+    return `<section class="pack"><div class="pack-head"><h3>${esc(p.name)}</h3><span>${list.length}曲</span></div><p>${esc(p.desc)}</p><div class="cards">${list.map(songCard).join('')}</div></section>`;
+  }).join('');
   const lv = {}; SONGS.filter((s) => s.kind === 'lesson').forEach((s) => (lv[s.level] = lv[s.level] || []).push(s));
   $('#lessonList').innerHTML = Object.entries(lv).map(([l, arr]) => `<section class="lesson-level"><h3><span>Lv.${l}</span>${LEVELS[l]}</h3><div class="cards">${arr.map(songCard).join('')}</div></section>`).join('');
 }

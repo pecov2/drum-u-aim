@@ -42,6 +42,7 @@ export function buildSong(song) {
   let t = 0, barIdx = 0;
   for (const sec of song.arr) {
     const chords = sec.ch.split(/\s+/);
+    const mel = sec.mel ? sec.mel.split('|') : null;
     for (let i = 0; i < sec.n; i++) {
       const isFill = sec.fill && i === sec.n - 1 && sec.n > 1;
       const pat = PATTERNS[isFill ? sec.fill : sec.p];
@@ -61,18 +62,30 @@ export function buildSong(song) {
       if (crashHere && !rows.some(([r, c]) => r === 'cr' && VEL[c[0]])) notes.push({ t, inst: 'crash', lane: 'cr', vel: 0.95, bar: barIdx });
       bars.push({ t, idx: barIdx, label: sec.label || '' });
       // backing
-      const ch = chordInfo(chords[i % chords.length]);
+      const parts = chords[i % chords.length].split(',').map(chordInfo);
+      const chAt = (beatPos) => parts[Math.min(parts.length - 1, Math.floor(beatPos / (4 / parts.length)))];
+      const ch = parts[0];
+      if (mel) {
+        let st = 0;
+        for (const tok of mel[i % mel.length].trim().split(/\s+/)) {
+          const [nm, len] = tok.split(':'); const n = +len;
+          if (nm !== 'R') backing.push({ t: t + st * bar / 16, type: 'lead', midi: noteNum(nm), dur: n * bar / 16 * 0.92, vel: st % 4 === 0 ? 0.9 : 0.78 });
+          st += n;
+        }
+        if (st !== 16) throw new Error(`${song.id} melody bar ${i + 1} of ${sec.p} has ${st} steps`);
+      }
       const bassStyle = sec.bass || song.bass, keysStyle = sec.keys || song.keys;
+      void ch;
       const kicks = (pat.bd || '').split('').map((c, s) => (VEL[c] ? s : -1)).filter((s) => s >= 0);
       const isEnd = /End$/.test(sec.p);
       if (isEnd) { backing.push({ t, type: 'bass', midi: ch.root, dur: bar * 0.9, vel: 0.9 }); backing.push({ t, type: 'keys', tones: ch.tones, dur: bar, vel: 0.8 }); }
       else {
         if (bassStyle === 'kick' && kicks.length) {
-          kicks.forEach((s, k) => { const next = k + 1 < kicks.length ? kicks[k + 1] : steps; backing.push({ t: t + s * stepDur, type: 'bass', midi: ch.root + (k % 4 === 3 && steps === 16 ? 12 : 0), dur: Math.min(beat, (next - s) * stepDur) * 0.92, vel: s === 0 ? 0.95 : 0.8 }); });
+          kicks.forEach((s, k) => { const next = k + 1 < kicks.length ? kicks[k + 1] : steps; backing.push({ t: t + s * stepDur, type: 'bass', midi: chAt(s * 4 / steps).root + (k % 4 === 3 && steps === 16 ? 12 : 0), dur: Math.min(beat, (next - s) * stepDur) * 0.92, vel: s === 0 ? 0.95 : 0.8 }); });
         } else if (bassStyle === 'eighth') {
-          for (let e = 0; e < 8; e++) backing.push({ t: t + e * beat / 2, type: 'bass', midi: ch.root, dur: beat / 2 * 0.85, vel: e % 2 ? 0.72 : 0.9 });
+          for (let e = 0; e < 8; e++) backing.push({ t: t + e * beat / 2, type: 'bass', midi: chAt(e / 2).root, dur: beat / 2 * 0.85, vel: e % 2 ? 0.72 : 0.9 });
         } else if (bassStyle === 'octave') {
-          for (let e = 0; e < 8; e++) backing.push({ t: t + e * beat / 2, type: 'bass', midi: ch.root + (e % 2 ? 12 : 0), dur: beat / 2 * 0.7, vel: e % 2 ? 0.8 : 0.9 });
+          for (let e = 0; e < 8; e++) backing.push({ t: t + e * beat / 2, type: 'bass', midi: chAt(e / 2).root + (e % 2 ? 12 : 0), dur: beat / 2 * 0.7, vel: e % 2 ? 0.8 : 0.9 });
         } else if (bassStyle === 'walk') {
           const line = [0, ch.third, 7, 9];
           for (let q = 0; q < 4; q++) {
@@ -80,19 +93,24 @@ export function buildSong(song) {
             backing.push({ t: t + q * beat + beat * 2 / 3, type: 'bass', midi: ch.root + line[q], dur: beat / 3 * 0.8, vel: 0.6 });
           }
         } else if (bassStyle === 'quarter') {
-          for (let q = 0; q < 4; q++) backing.push({ t: t + q * beat, type: 'bass', midi: ch.root + (q === 2 ? 7 : 0), dur: beat * 0.85, vel: q === 0 ? 0.9 : 0.75 });
+          for (let q = 0; q < 4; q++) backing.push({ t: t + q * beat, type: 'bass', midi: chAt(q).root + (q === 2 && parts.length === 1 ? 7 : 0), dur: beat * 0.85, vel: q === 0 ? 0.9 : 0.75 });
         }
-        if (keysStyle === 'whole') backing.push({ t, type: 'keys', tones: ch.tones, dur: bar * 0.98, vel: 0.75 });
-        else if (keysStyle === 'half') { backing.push({ t, type: 'keys', tones: ch.tones, dur: beat * 2, vel: 0.75 }); backing.push({ t: t + beat * 2, type: 'keys', tones: ch.tones, dur: beat * 2, vel: 0.6 }); }
-        else if (keysStyle === 'off') { for (let q = 0; q < 4; q++) backing.push({ t: t + q * beat + beat / 2, type: 'keys', tones: ch.tones, dur: beat * 0.35, vel: 0.8 }); }
-        else if (keysStyle === 'stab') { const st = steps === 12 ? [2, 5, 8, 11] : [3, 6, 10, 14]; st.forEach((s, k) => backing.push({ t: t + s * stepDur, type: 'keys', tones: ch.tones, dur: stepDur * (k === 1 ? 3 : 1.6), vel: k === 1 ? 0.85 : 0.65 })); }
-        else if (keysStyle === 'pad') backing.push({ t, type: 'pad', tones: ch.tones, dur: bar, vel: 0.8 });
+        if (keysStyle === 'whole') parts.forEach((c, k) => backing.push({ t: t + k * bar / parts.length, type: 'keys', tones: c.tones, dur: bar / parts.length * 0.98, vel: 0.75 }));
+        else if (keysStyle === 'half') { backing.push({ t, type: 'keys', tones: chAt(0).tones, dur: beat * 2, vel: 0.75 }); backing.push({ t: t + beat * 2, type: 'keys', tones: chAt(2).tones, dur: beat * 2, vel: 0.6 }); }
+        else if (keysStyle === 'off') { for (let q = 0; q < 4; q++) backing.push({ t: t + q * beat + beat / 2, type: 'keys', tones: chAt(q).tones, dur: beat * 0.35, vel: 0.8 }); }
+        else if (keysStyle === 'stab') { const st = steps === 12 ? [2, 5, 8, 11] : [3, 6, 10, 14]; st.forEach((s, k) => backing.push({ t: t + s * stepDur, type: 'keys', tones: chAt(s * 4 / steps).tones, dur: stepDur * (k === 1 ? 3 : 1.6), vel: k === 1 ? 0.85 : 0.65 })); }
+        else if (keysStyle === 'pad') parts.forEach((c, k) => backing.push({ t: t + k * bar / parts.length, type: 'pad', tones: c.tones, dur: bar / parts.length, vel: 0.8 }));
       }
       t += bar; barIdx++;
     }
   }
   notes.sort((a, b) => a.t - b.t || laneOrder(a) - laneOrder(b));
   return finalize({ id: song.id, title: song.title, bpm: song.bpm, beat, barDur: bar, notes, backing, bars, duration: t, builtin: true });
+}
+
+function noteNum(nm) {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(nm); if (!m) throw new Error('bad note ' + nm);
+  return (+m[3] + 1) * 12 + NOTE_NAMES[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
 }
 
 function laneOrder(n) { return n.lane === 'kick' ? -1 : LANES.findIndex((l) => l.id === n.lane); }

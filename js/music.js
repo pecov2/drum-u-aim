@@ -49,3 +49,26 @@ export function pad(tones, when, dur, vel = 0.5, dest = audio.music) {
     o.connect(lp); o.start(when); o.stop(when + dur + 0.3);
   }
 }
+
+// A soft, bell-ish lead for melodies: sine + quiet octave, gentle vibrato after the attack.
+export function lead(midi, when, dur, vel = 0.8, dest = audio.music) {
+  const ctx = audio.ctx; const f = mtof(midi);
+  const g = ctx.createGain(); const a = 0.11 * vel;
+  g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(a, when + 0.012);
+  g.gain.setTargetAtTime(a * 0.62, when + 0.03, 0.18);
+  g.gain.setTargetAtTime(0, when + Math.max(0.05, dur), 0.05);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; lp.Q.value = 0.5;
+  lp.connect(g); g.connect(dest);
+  if (audio.verbSend) { const s = ctx.createGain(); s.gain.value = 0.6; g.connect(s); s.connect(audio.verbSend); }
+  const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+  const g2 = ctx.createGain(); g2.gain.value = 0.22;
+  if (dur > 0.35) { // vibrato only on long notes
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.2; const lg = ctx.createGain();
+    lg.gain.setValueAtTime(0, when); lg.gain.linearRampToValueAtTime(f * 0.006, when + 0.4);
+    lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+    lfo.start(when); lfo.stop(when + dur + 0.4);
+  }
+  o.connect(lp); o2.connect(g2); g2.connect(lp);
+  o.start(when); o2.start(when); o.stop(when + dur + 0.4); o2.stop(when + dur + 0.4);
+}
