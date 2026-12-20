@@ -166,6 +166,7 @@ def parse(path):
     meta['body'] = m.group(2)
     meta['related'] = [x.strip() for x in meta.get('related', '').split(',') if x.strip()]
     meta['order'] = int(meta.get('order', '99'))
+    meta['seq'] = int(meta.get('seq', '0'))
     return meta
 
 # ---------------------------------------------------------------- page chrome
@@ -241,8 +242,7 @@ def build():
     catname = dict((c[0], c[1]) for c in CATS)
     for p in posts:
         assert p['cat'] in catname, p['slug']
-        for r in p['related']:
-            assert r in bys, (p['slug'], r)
+        p['related'] = [r for r in p['related'] if r in bys and r != p['slug']]  # a link to a post that isn't out yet is dropped
     posts.sort(key=lambda p: (CATS.index(next(c for c in CATS if c[0] == p['cat'])), p['order']))
     for idx, p in enumerate(posts):
         body, toc = render(p['body'], pats)
@@ -319,6 +319,12 @@ def build():
             continue
         secs.append('<section class="cat" id="%s"><h2>%s</h2><p>%s</p><div class="cards">%s</div></section>' % (cid, cn, cd, ''.join(card(p) for p in ps)))
     chips = ''.join('<a href="#%s">%s</a>' % (c[0], c[1]) for c in CATS)
+    newest = sorted(posts, key=lambda p: (p['date'], p.get('seq', 0)), reverse=True)
+    latest = [p for p in newest if p.get('seq')][:6]
+    newsec = ''
+    if latest:
+        newsec = '<section class="cat" id="new"><h2>新着</h2><p>毎朝1本ずつ、新しい記事を足しています。</p><div class="cards">%s</div></section>' % ''.join(
+            card(p).replace('<span class="c-cat">', '<span class="c-cat"><time datetime="%s">%s</time> ・ ' % (p['date'], jdate(p['date'])), 1) for p in latest)
     page += '''<main id="main" class="blog-index">
 <header class="idx-head">
   <p class="kicker">Drum Guide</p>
@@ -327,13 +333,14 @@ def build():
   <nav class="chips" aria-label="カテゴリー">%s</nav>
 </header>
 %s
+%s
 <section class="try">
   <h2>まずは1回叩いてみる</h2>
   <p>U-AIM DRUMはブラウザで開くだけで叩けます。パソコンならキーボードの{F}でスネア、Spaceでキック。</p>
   <div class="try-btns"><a class="btn primary big" href="/">ドラムを叩く</a><a class="btn big" href="/#game/l1-1">はじめての8ビート</a></div>
 </section>
 </main>
-''' % (chips, '\n'.join(secs))
+''' % (chips, newsec, '\n'.join(secs))
     page = page.replace('{F}', '<kbd>F</kbd>')
     page += FOOT
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page)
@@ -345,6 +352,30 @@ def build():
     blog = ['<url><loc>%s/blog/</loc><lastmod>%s</lastmod></url>' % (SITE, max(p.get('updated', p['date']) for p in posts))]
     blog += ['<url><loc>%s/blog/%s/</loc><lastmod>%s</lastmod></url>' % (SITE, p['slug'], p.get('updated', p['date'])) for p in posts]
     open(sm, 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  %s\n</urlset>\n' % '\n  '.join(keep + blog))
+    # the guide cards on the app's top page: the newest daily posts first, then the core posts
+    ip = os.path.join(ROOT, 'index.html')
+    top = open(ip, encoding='utf-8').read()
+    a, b = '<!-- blog-guide:start -->', '<!-- blog-guide:end -->'
+    if a in top and b in top:
+        core = [bys[x] for x in ('8beat', 'how-to-start', 'edrum-pc', 'rhythm-sense', 'fill-in', 'home-practice') if x in bys]
+        pick = []
+        for p in latest[:3] + core:
+            if p not in pick:
+                pick.append(p)
+        pick = pick[:6]
+        cards = '\n'.join('        <section><h2><span>%02d</span><a href="/blog/%s/">%s</a></h2><p>%s</p></section>' % (
+            i + 1, p['slug'], html.escape(p.get('short') or p['title'].split('｜')[0]), html.escape(p.get('blurb') or p['description'])) for i, p in enumerate(pick))
+        guide = '''%s
+    <section class="keys-help guide">
+      <h2>ドラムの練習記事</h2>
+      <div class="features" style="margin:0 0 18px">
+%s
+      </div>
+      <a class="btn" href="/blog/">記事をすべて見る(%d本)</a>
+    </section>
+    %s''' % (a, cards, len(posts), b)
+        top = top[:top.index(a)] + guide + top[top.index(b) + len(b):]
+        open(ip, 'w', encoding='utf-8').write(top)
     print('built %d posts' % len(posts))
 
 if __name__ == '__main__':
