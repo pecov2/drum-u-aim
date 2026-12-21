@@ -1,4 +1,6 @@
 ---
+date: 2026-12-21
+seq: 2
 slug: easiest-songs
 cat: start
 order: 43
