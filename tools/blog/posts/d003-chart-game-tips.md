@@ -1,4 +1,6 @@
 ---
+date: 2026-12-22
+seq: 3
 slug: chart-game-tips
 cat: practice
 order: 20
