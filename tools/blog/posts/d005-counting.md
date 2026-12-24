@@ -1,4 +1,6 @@
 ---
+date: 2026-12-24
+seq: 5
 slug: counting
 cat: practice
 order: 20
