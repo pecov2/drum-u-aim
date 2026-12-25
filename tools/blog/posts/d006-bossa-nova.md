@@ -1,4 +1,6 @@
 ---
+date: 2026-12-25
+seq: 6
 slug: bossa-nova
 cat: beat
 order: 40
