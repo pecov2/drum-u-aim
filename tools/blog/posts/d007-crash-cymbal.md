@@ -1,4 +1,6 @@
 ---
+date: 2026-12-26
+seq: 7
 slug: crash-cymbal
 cat: tech
 order: 20
