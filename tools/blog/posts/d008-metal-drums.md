@@ -1,4 +1,6 @@
 ---
+date: 2026-12-27
+seq: 8
 slug: metal-drums
 cat: beat
 order: 35
