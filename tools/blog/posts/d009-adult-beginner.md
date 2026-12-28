@@ -1,4 +1,6 @@
 ---
+date: 2026-12-28
+seq: 9
 slug: adult-beginner
 cat: start
 order: 27
