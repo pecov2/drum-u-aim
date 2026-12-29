@@ -1,4 +1,6 @@
 ---
+date: 2026-12-29
+seq: 10
 slug: jazz-swing-ride
 cat: beat
 order: 33
