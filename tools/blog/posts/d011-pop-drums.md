@@ -1,4 +1,6 @@
 ---
+date: 2026-12-30
+seq: 11
 slug: pop-drums
 cat: beat
 order: 21
