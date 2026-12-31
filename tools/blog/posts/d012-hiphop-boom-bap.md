@@ -1,4 +1,6 @@
 ---
+date: 2026-12-31
+seq: 12
 slug: hiphop-boom-bap
 cat: beat
 order: 31
