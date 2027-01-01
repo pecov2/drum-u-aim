@@ -1,4 +1,6 @@
 ---
+date: 2027-01-01
+seq: 13
 slug: rushing-dragging
 cat: practice
 order: 22
