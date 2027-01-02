@@ -1,4 +1,6 @@
 ---
+date: 2027-01-02
+seq: 14
 slug: classical-drums
 cat: practice
 order: 42
